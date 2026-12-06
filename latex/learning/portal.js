@@ -10,6 +10,29 @@ const dateTime=s=>new Date(s).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh
 let member,week=M.monday(),tasks=[],theory=[],attempts=[],members=[];
 let teacherTab='theory', teacherShell=null;
 let bankRefresh=null, bankSelected=null;
+// Only windows explicitly opened by this authenticated teacher page can ask for a token.
+const LOCAL_UPLOAD_ORIGIN='http://127.0.0.1:8765';
+let uploadWindow=null,signingOut=false;
+function openUpload(){
+ if(!member?.is_teacher||signingOut)return;
+ if(uploadWindow&&!uploadWindow.closed){uploadWindow.focus();return;}
+ uploadWindow=window.open(LOCAL_UPLOAD_ORIGIN+'/','_blank');
+ if(!uploadWindow)error(Error('Trình duyệt chặn cửa sổ đăng đề. Hãy cho phép mở cửa sổ bật lên.'));
+}
+window.addEventListener('message',async e=>{
+ if(e.origin!==LOCAL_UPLOAD_ORIGIN||!uploadWindow||e.source!==uploadWindow||!member?.is_teacher||signingOut)return;
+ const d=e.data;if(!d||d.type!=='toan2503-auth-request'||typeof d.nonce!=='string'||!/^[-a-f0-9]{36}$/.test(d.nonce))return;
+ const target=e.source;const reply={type:'toan2503-auth-response',nonce:d.nonce};
+ try{
+  const profile=await L.profile();
+  if(!profile?.is_teacher||profile.id!==member.id||signingOut)throw Error('Phiên giáo viên đã hết hạn.');
+  const {data:{session},error:authError}=await L.client().auth.getSession();
+  if(authError||!session?.access_token||session.user?.id!==profile.id||signingOut||target!==uploadWindow)throw Error('Phiên giáo viên đã hết hạn.');
+  reply.token=session.access_token;
+ }catch(e){reply.error='Phiên giáo viên không còn hợp lệ. Hãy đăng nhập lại trên website rồi mở cổng từ đó.';}
+ if(signingOut||target!==uploadWindow){delete reply.token;reply.error='Phiên giáo viên đã đóng.';}
+ target.postMessage(reply,LOCAL_UPLOAD_ORIGIN);
+});
 window.addEventListener('focus',()=>{if(member?.is_teacher&&teacherTab==='work'&&bankRefresh)bankRefresh(true)});
 function makeTeacherShell(){
  const shell=el('div','teacher-shell'), top=el('div'), tabs=el('div','teacher-tabs'), theoryPanel=el('section','teacher-panel'), workPanel=el('section','teacher-panel');
@@ -24,12 +47,12 @@ function makeTeacherShell(){
 function makeUploadCard(){
  const card=add(el('section','card teacher-upload'),el('h2','','1. Đăng đề thi từ LaTeX'),el('p','muted','Chọn TeX và PNG, biên dịch chất lượng cao, đăng trực tiếp lên Google Drive riêng tư.'));
  const status=el('p','muted','Cài lối mở Windows một lần bằng CAI-MO-DANG-DE-TU-WEB.bat.');
- const open=btn('Mở công cụ đăng đề',()=>{status.textContent='Cho phép trình duyệt mở công cụ Windows. Nếu không mở được, chạy MO-CONG-DANG-DE.bat.';location.href='toan2503://open'});
- const local=link('Cổng localhost (đã chạy)','http://127.0.0.1:8765/');local.target='_blank';local.rel='noopener noreferrer';local.classList.add('secondary');
- card.append(add(el('div','teacher-actions'),open,local),status,el('p','muted','Đăng xong, quay lại đây để làm mới kho đề. Không cần GitHub Desktop.'));return card;
+ const open=btn('Mở công cụ đăng đề',openUpload);
+ const start=btn('Khởi động công cụ Windows',()=>{status.textContent='Cho phép Windows mở công cụ. Khi cửa sổ Python đã chạy, quay lại đây và bấm Mở công cụ đăng đề.';location.href='toan2503://open'},'secondary');
+ card.append(add(el('div','teacher-actions'),open,start),status,el('p','muted','Nếu Python chưa chạy, khởi động công cụ Windows hoặc chạy MO-CONG-DANG-DE.bat trước. Sau đó mở cổng từ trang này để dùng phiên giáo viên hiện tại. Đăng xong, quay lại làm mới kho đề.'));return card;
 }
 function error(e){const msg=el('p','error',e?.message||String(e));root.prepend(msg)}
-async function signout(){try{await L.ok(L.client().auth.signOut());location.reload()}catch(e){error(e)}}
+async function signout(){signingOut=true;try{if(uploadWindow&&!uploadWindow.closed)uploadWindow.close();uploadWindow=null;await L.ok(L.client().auth.signOut());location.reload()}catch(e){signingOut=false;error(e)}}
 function typeset(){window.MathJax?.startup?.promise?.then(()=>window.MathJax.typesetPromise([root])).catch(console.warn)}
 function field(label,type='text',value=''){const i=el(type==='textarea'?'textarea':'input');if(type!=='textarea')i.type=type;i.value=value;i.required=true;return [add(el('label'),el('span','',label),i),i]}
 function select(label,values){const s=el('select');for(const [v,t] of values){const o=el('option','',t);o.value=v;s.append(o)}return [add(el('label'),el('span','',label),s),s]}
@@ -53,7 +76,7 @@ const history=section('Kết quả và tiến bộ');const ch=add(el('div','card
 const cols=el('div','learning-cols'),weak=add(el('section','card'),el('h2','','Chuyên đề cần củng cố')),tips=add(el('section','card'),el('h2','','Gợi ý cải thiện'),el('p','muted','Phân tích dựa trên dữ liệu, không sử dụng AI bên ngoài.'));const list=el('div','topic-list');for(const r of stats.topics){const bar=el('span');bar.style.width=(r.wrong/r.total*100)+'%';list.append(add(el('div'),el('strong','',r.topic),el('small','',` · ${r.wrong}/${r.total} câu chưa đúng hoàn toàn`),add(el('div','topic-bar'),bar)))}if(!stats.topics.length)list.append(el('p','muted','Chưa có dữ liệu chuyên đề.'));weak.append(list);for(const text of M.tips(stats))tips.append(el('p','learning-note',text));cols.append(weak,tips);root.append(cols);
 const mistakes=section('Sổ tay câu sai');const wrong=el('div','card');let count=0;for(const a of stats.sorted.slice().reverse()){const t=tasks.find(t=>t.id===a.task_id);const nums={mc:0,tf:0,short:0};(a.review||[]).forEach((q,i)=>{nums[q.kind]=(nums[q.kind]||0)+1;if(q.correct!==false||!t)return;count++;const part={mc:'I',tf:'II',short:'III'}[q.kind];wrong.append(add(el('div','learning-row'),add(el('div'),el('strong','',`${t.title} · Phần ${part}, câu ${nums[q.kind]}`),el('p','muted',`${q.topic} · ${fmt(q.got)}/${fmt(q.max)} điểm`)),link('Ôn lại','exam.html?task='+t.id+'#q-'+i)))})}if(!count)wrong.append(el('p','muted','Chưa có câu sai cần ôn lại.'));mistakes.append(wrong);root.append(mistakes)}
 function teacher(){const {theoryPanel,workContent}=teacherShell;theoryPanel.replaceChildren();workContent.replaceChildren();const classes=[...new Set(members.filter(m=>!m.is_teacher).map(m=>m.class_name))].sort();const classOpts=classes.map(c=>[c,c]);const theoryCard=add(el('section','card'),el('h2','','Đăng lý thuyết trọng tâm'));const tf=el('form','learning-form');const [lc,cls]=select('Lớp',classOpts),[lt,title]=field('Tiêu đề'),[lb,body]=field('Nội dung (hỗ trợ công thức LaTeX / MathJax)','textarea');const tb=el('button','','Đăng lý thuyết');tb.type='submit';const ts=el('p','muted');tf.append(lc,lt,lb,tb,ts);theoryCard.append(tf);tb.disabled=!classes.length;tf.onsubmit=async e=>{e.preventDefault();tb.disabled=true;try{await L.ok(L.client().from('ch1_learn_theory').insert({class_name:cls.value,week_start:week,title:title.value.trim(),body:body.value.trim()}));await load();render()}catch(e){ts.textContent=e.message;ts.className='error';tb.disabled=false}};
-const taskCard=add(el('section','card'),el('h2','','2. Giao bài tập LaTeX'),el('p','muted','Chọn đề trong ngân hàng Google Drive / Supabase. Đề cũ vẫn có thể giao để luyện tập.'));const af=el('form','learning-form');const [al,ac]=select('Lớp',classOpts),[ll,sl]=select('Đề đã đăng',[['','Đang tải kho đề…']]),[at,an]=field('Tên bài tập'),[dl,due]=field('Hạn hoàn thành (dự kiến)','date',M.plus(week,6));const tagBox=el('div','topic-inputs'),as=el('p','muted'),ab=el('button','','Giao bài cho lớp');ab.type='submit';ab.disabled=true;af.append(al,ll,at,dl,tagBox,ab,as);taskCard.append(af);theoryCard.append(btn('Mở công cụ đăng PDF lên Drive',()=>{location.href='toan2503://open'},'secondary'));theoryPanel.append(theoryCard);workContent.append(taskCard);let doc=null,docKey=null,topicInputs=[],assigning=false;const getJSON=async path=>{const u=new URL(path,location.href);u.searchParams.set('_v',Date.now().toString());const r=await fetch(u.href,{cache:'no-store'});if(!r.ok)throw Error('Không đọc được '+path+' (HTTP '+r.status+'). Kiểm tra GitHub Pages.');return r.json()};const safe=CH1Catalog.safe;
+const taskCard=add(el('section','card'),el('h2','','2. Giao bài tập LaTeX'),el('p','muted','Chọn đề trong ngân hàng Google Drive / Supabase. Đề cũ vẫn có thể giao để luyện tập.'));const af=el('form','learning-form');const [al,ac]=select('Lớp',classOpts),[ll,sl]=select('Đề đã đăng',[['','Đang tải kho đề…']]),[at,an]=field('Tên bài tập'),[dl,due]=field('Hạn hoàn thành (dự kiến)','date',M.plus(week,6));const tagBox=el('div','topic-inputs'),as=el('p','muted'),ab=el('button','','Giao bài cho lớp');ab.type='submit';ab.disabled=true;af.append(al,ll,at,dl,tagBox,ab,as);taskCard.append(af);theoryCard.append(btn('Mở công cụ đăng PDF lên Drive',openUpload,'secondary'));theoryPanel.append(theoryCard);workContent.append(taskCard);let doc=null,docKey=null,topicInputs=[],assigning=false;const getJSON=async path=>{const u=new URL(path,location.href);u.searchParams.set('_v',Date.now().toString());const r=await fetch(u.href,{cache:'no-store'});if(!r.ok)throw Error('Không đọc được '+path+' (HTTP '+r.status+'). Kiểm tra GitHub Pages.');return r.json()};const safe=CH1Catalog.safe;
 const notice=el('div','learning-note');notice.setAttribute('role','status');
 let knownBank=null,refreshing=false;
 const refreshCatalog=async(quiet=false)=>{if(refreshing||assigning||!af.isConnected)return;refreshing=true;const prior=bankSelected||sl.value;bankSelected=null;refreshButton.disabled=true;ab.disabled=true;try{
