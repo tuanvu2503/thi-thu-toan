@@ -1,0 +1,958 @@
+{
+  "schema": 1,
+  "title": "de34",
+  "minutes": 90,
+  "timed": true,
+  "publicAnswers": true,
+  "questions": [
+    {
+      "id": "1",
+      "kind": "mc",
+      "stem": [
+        {
+          "type": "text",
+          "text": "Cho hàm số $y=f(x)$ có bảng biến thiên như hình bên dưới."
+        },
+        {
+          "type": "image",
+          "src": "assets/436f3cb712aa004c8de7.svg",
+          "alt": "Hình vẽ TikZ"
+        },
+        {
+          "type": "text",
+          "text": "Hàm số đồng biến trên khoảng nào trong các khoảng dưới đây?"
+        }
+      ],
+      "options": [
+        [
+          {
+            "type": "text",
+            "text": "$(2;3)$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "$(0;3)$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "$(-1;2)$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "$(3;4)$"
+          }
+        ]
+      ],
+      "answer": 0,
+      "solution": [
+        {
+          "type": "text",
+          "text": "Dựa vào bảng biến thiên, hàm số đồng biến trên khoảng $(-\\infty;1)$ và $(1;3)$.\n\n\t\tMà $(2;3)\\subset(1;3)$ nên hàm số đồng biến trên $(2;3)$."
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "kind": "mc",
+      "stem": [
+        {
+          "type": "row",
+          "left": [
+            {
+              "type": "text",
+              "text": "Cho hình chóp $S.ABCD$ có đáy $ABCD$ là hình chữ nhật và $SA\\perp(ABCD)$. Đường thẳng $SA$ không vuông góc với đường thẳng nào trong các đường thẳng sau?"
+            }
+          ],
+          "right": [
+            {
+              "type": "image",
+              "src": "assets/433b8f5605f0a1bc3fea.svg",
+              "alt": "Hình vẽ TikZ"
+            }
+          ]
+        }
+      ],
+      "options": [
+        [
+          {
+            "type": "text",
+            "text": "$SC$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "$AB$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "$AC$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "$BD$"
+          }
+        ]
+      ],
+      "answer": 0,
+      "solution": [
+        {
+          "type": "text",
+          "text": "Vì $SA\\perp (ABCD)$ nên $SA\\perp AB$, $SA\\perp AC$, $SA\\perp BD$."
+        }
+      ]
+    },
+    {
+      "id": "3",
+      "kind": "mc",
+      "stem": [
+        {
+          "type": "row",
+          "left": [
+            {
+              "type": "text",
+              "text": "Xác định tiệm cận đứng của đồ thị hàm số $y=\\dfrac{ax+b}{cx+d}$ có dạng như hình bên."
+            }
+          ],
+          "right": [
+            {
+              "type": "image",
+              "src": "assets/570977109db9cedd75dc.svg",
+              "alt": "Hình vẽ TikZ"
+            }
+          ]
+        }
+      ],
+      "options": [
+        [
+          {
+            "type": "text",
+            "text": "$x=1$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "$x=-1$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "$y=1$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "$y=-1$"
+          }
+        ]
+      ],
+      "answer": 1,
+      "solution": [
+        {
+          "type": "text",
+          "text": "Tiệm cận đứng của đồ thị hàm số là $x=-1$."
+        }
+      ]
+    },
+    {
+      "id": "4",
+      "kind": "mc",
+      "stem": [
+        {
+          "type": "text",
+          "text": "Tập nghiệm của bất phương trình $\\log_2(x-2)>2$ là"
+        }
+      ],
+      "options": [
+        [
+          {
+            "type": "text",
+            "text": "$(4;+\\infty)$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "$(2;4)$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "$(2;+\\infty)$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "$(6;+\\infty)$"
+          }
+        ]
+      ],
+      "answer": 3,
+      "solution": [
+        {
+          "type": "text",
+          "text": "Điều kiện xác định $x-2>0\\Leftrightarrow x>2$.\n\n\t\tTa có $\\log_2 (x-2)>2\\Leftrightarrow x-2>2^2\\Leftrightarrow x>6$ (TM)."
+        }
+      ]
+    },
+    {
+      "id": "5",
+      "kind": "mc",
+      "stem": [
+        {
+          "type": "text",
+          "text": "Cho cấp số nhân $(u_n)$ biết $u_3=4$ và $u_4=2$. Tìm công bội $q$ của cấp số nhân đó."
+        }
+      ],
+      "options": [
+        [
+          {
+            "type": "text",
+            "text": "$q=2$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "$q=4$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "$q=\\dfrac{1}{2}$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "$q=\\sqrt{2}$"
+          }
+        ]
+      ],
+      "answer": 2,
+      "solution": [
+        {
+          "type": "text",
+          "text": "Ta có $q=\\dfrac{u_4}{u_3}=\\dfrac{2}{4}=\\dfrac{1}{2}$."
+        }
+      ]
+    },
+    {
+      "id": "6",
+      "kind": "mc",
+      "stem": [
+        {
+          "type": "text",
+          "text": "Xác định nguyên hàm của hàm số $y=f(x)=2x^2$."
+        }
+      ],
+      "options": [
+        [
+          {
+            "type": "text",
+            "text": "$x^3+C$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "$\\dfrac{2x^3}{3}+C$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "$\\dfrac{x^3}{3}+C$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "$6x^3+C$"
+          }
+        ]
+      ],
+      "answer": 1,
+      "solution": [
+        {
+          "type": "text",
+          "text": "Ta có $\\displaystyle\\int f(x) \\mathrm{\\,d}x=\\int 2x^2 \\mathrm{\\,d}x=\\dfrac{2x^3}{3}+C$."
+        }
+      ]
+    },
+    {
+      "id": "7",
+      "kind": "mc",
+      "stem": [
+        {
+          "type": "text",
+          "text": "Xác định tập nghiệm của phương trình $\\cos x=1$."
+        }
+      ],
+      "options": [
+        [
+          {
+            "type": "text",
+            "text": "$S=\\{k2\\pi\\mid k\\in\\mathbb{Z}\\}$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "$S=\\{\\pi+k2\\pi\\mid k\\in\\mathbb{Z}\\}$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "$S=\\{k\\pi\\mid k\\in\\mathbb{Z}\\}$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "$S=\\{\\pi+k\\pi\\mid k\\in\\mathbb{Z}\\}$"
+          }
+        ]
+      ],
+      "answer": 0,
+      "solution": [
+        {
+          "type": "text",
+          "text": "Ta có $\\cos x=1\\Leftrightarrow x=k2\\pi$, $k\\in\\mathbb{Z}$."
+        }
+      ]
+    },
+    {
+      "id": "8",
+      "kind": "mc",
+      "stem": [
+        {
+          "type": "text",
+          "text": "Trong không gian với hệ tọa độ $Oxyz$, cho điểm $A(2;1;-2)$ và điểm $B(-4;3;4)$. Tọa độ trung điểm $M$ của đoạn $AB$ là"
+        }
+      ],
+      "options": [
+        [
+          {
+            "type": "text",
+            "text": "$(-1;2;1)$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "$(-2;2;2)$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "$(3;2;3)$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "$(-2;-2;2)$"
+          }
+        ]
+      ],
+      "answer": 0,
+      "solution": [
+        {
+          "type": "text",
+          "text": "Vì $M$ là trung điểm của $AB$ nên $M=\\dfrac{A+B}{2}=(-1;2;1)$."
+        }
+      ]
+    },
+    {
+      "id": "9",
+      "kind": "mc",
+      "stem": [
+        {
+          "type": "text",
+          "text": "Trong không gian $Oxyz$, cho mặt phẳng $(P)$ có phương trình $x-3y+5=0$. Xác định vectơ pháp tuyến của mặt phẳng $(P)$."
+        }
+      ],
+      "options": [
+        [
+          {
+            "type": "text",
+            "text": "$\\overrightarrow{n}=(1;-3;0)$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "$\\overrightarrow{n}=(1;0;-3)$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "$\\overrightarrow{n}=(1;-3;5)$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "$\\overrightarrow{n}=(1;0;5)$"
+          }
+        ]
+      ],
+      "answer": 0,
+      "solution": [
+        {
+          "type": "text",
+          "text": "Vectơ pháp tuyến của mặt phẳng $(P)$ là $\\overrightarrow{n}=(1;-3;0)$."
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "kind": "mc",
+      "stem": [
+        {
+          "type": "text",
+          "text": "Gieo một con xúc xắc cân đối và đồng chất một lần. Tính xác suất để xúc xắc xuất hiện mặt có số chấm là một số chia hết cho $3$."
+        }
+      ],
+      "options": [
+        [
+          {
+            "type": "text",
+            "text": "$\\dfrac{1}{3}$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "$\\dfrac{1}{2}$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "$\\dfrac{1}{6}$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "$\\dfrac{1}{4}$"
+          }
+        ]
+      ],
+      "answer": 0,
+      "solution": [
+        {
+          "type": "text",
+          "text": "Ta có $n(\\Omega)=6$.\n\n\t\tGọi $A$ là biến cố “ Xúc xắc xuất hiện mặt có số chấm chia hết cho $3$”.\n\n\t\t$\\Rightarrow A=\\{3;6\\}$.\n\n\t\t$\\Rightarrow n(A)=2$.\n\n\t\t$\\Rightarrow\\mathrm{P}(A)=\\dfrac{n(A)}{n(\\Omega)}=\\dfrac{2}{6}=\\dfrac{1}{3}$."
+        }
+      ]
+    },
+    {
+      "id": "11",
+      "kind": "mc",
+      "stem": [
+        {
+          "type": "row",
+          "left": [
+            {
+              "type": "text",
+              "text": "Xác định giá trị nhỏ nhất trên $[-1;1]$ của hàm số $y=f(x)$ có đồ thị như hình bên."
+            }
+          ],
+          "right": [
+            {
+              "type": "image",
+              "src": "assets/be7a97b8d564c40b6fa9.svg",
+              "alt": "Hình vẽ TikZ"
+            }
+          ]
+        }
+      ],
+      "options": [
+        [
+          {
+            "type": "text",
+            "text": "$-1$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "$-4$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "$0$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "$-2$"
+          }
+        ]
+      ],
+      "answer": 1,
+      "solution": [
+        {
+          "type": "text",
+          "text": "Dựa vào đồ thị hàm số, ta có $\\min\\limits_{[-1;1]} f(x)=-4$ khi $x=-1$."
+        }
+      ]
+    },
+    {
+      "id": "12",
+      "kind": "mc",
+      "stem": [
+        {
+          "type": "text",
+          "text": "Mỗi ngày bác Bình đều đi bộ để rèn luyện sức khỏe. Quãng đường đi bộ mỗi ngày (đơn vị: km) của bác Bình trong $20$ ngày được thống kê ở bảng sau:"
+        },
+        {
+          "type": "image",
+          "src": "assets/a6b533f1c06d41ba834f.svg",
+          "alt": "Bảng LaTeX / bố cục hình"
+        },
+        {
+          "type": "text",
+          "text": "Khoảng biến thiên của mẫu số liệu ghép nhóm trên bằng"
+        }
+      ],
+      "options": [
+        [
+          {
+            "type": "text",
+            "text": "$7$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "$6$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "$1$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "$5$"
+          }
+        ]
+      ],
+      "answer": 3,
+      "solution": [
+        {
+          "type": "text",
+          "text": "Khoảng biến thiên của mẫu số liệu ghép nhóm là $R=7-2=5$."
+        }
+      ]
+    },
+    {
+      "id": "13",
+      "kind": "tf",
+      "stem": [
+        {
+          "type": "text",
+          "text": "Một hộp có $12$ viên bi gồm $5$ bi xanh, $6$ bi đỏ và $1$ bi vàng. Hai bạn tên là Xanh và Đỏ được trọng tài mời chơi trò chơi bốc bi ngẫu nhiên từ hộp (bi đã lấy ra không bỏ lại vào hộp). Đầu tiên trọng tài bốc một viên bi, nếu là bi xanh hoặc bi đỏ thì dừng bốc, nếu là bi vàng thì trọng tài bốc thêm một viên nữa rồi dừng bốc. Sau khi trọng tài dừng bốc, viên bi trọng tài bốc màu nào thì bạn có tên màu đó sẽ được bốc một viên và ngay sau đó trò chơi dừng lại. Người chơi bốc được viên bi có màu trùng với tên của mình sẽ là người thắng cuộc, còn nếu bốc được viên bi có màu khác với tên của mình sẽ bị thua cuộc. Xét tính đúng sai của các mệnh đề sau"
+        }
+      ],
+      "options": [
+        [
+          {
+            "type": "text",
+            "text": "Xác suất để trọng tài bốc được bi vàng trong lần bốc đầu tiên là $\\dfrac{1}{12}$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "Giả sử rằng ở lần bốc đầu tiên trọng tài bốc được bi xanh. Khi đó xác suất để bạn Xanh thắng là $\\dfrac{5}{11}$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "Giả sử rằng ở lần bốc đầu tiên trọng tài bốc được bi vàng và bốc tiếp thì được bi đỏ. Khi đó xác suất để bạn Xanh thắng là $\\dfrac{1}{2}$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "Xác suất để bạn Đỏ thắng là $\\dfrac{6}{11}$"
+          }
+        ]
+      ],
+      "answer": [
+        true,
+        false,
+        true,
+        false
+      ],
+      "solution": [
+        {
+          "type": "text",
+          "text": "•  Gọi $A_1$ là biến cố “ Trọng tài bốc được bi vàng”.\n\n\t\t\t$A_2$ là biến cố “ Trọng tài bốc được bi xanh”.\n\n\t\t\t$A_3$ là biến cố “ Trọng tài bốc được bi đỏ”.\n\n\t\t\t$B$ là biến cố “ Xanh thắng cuộc”.\n\n\t\t\tTa có sơ đồ cây"
+        },
+        {
+          "type": "image",
+          "src": "assets/8719a6b3a7ddbd5e9de6.svg",
+          "alt": "Hình vẽ TikZ"
+        },
+        {
+          "type": "text",
+          "text": "Xác suất để trọng tài bốc được bi vàng trong lần bốc đầu tiên là $\\mathrm{P}(A_1)=\\dfrac{1}{12}$.\n\t\t\t\n•  Xác suất để bạn Xanh thắng, biết lần đầu trọng tài bốc được bi xanh là $\\mathrm{P}(B\\mid A_2)=\\dfrac{4}{11}$.\n\t\t\t\n•  Xác suất để bạn Xanh thắng, biết lần bốc đầu tiên trọng tài bốc được bi vàng và bốc tiếp thì được bi đỏ là $\\mathrm{P}(B\\mid A_3A_1)=\\dfrac{1}{2}$.\n\t\t\t\n•  Xác suất để bạn Đỏ thắng là $$\\mathrm{P}(\\overline{B})=\\left(\\dfrac{3}{5}\\cdot\\dfrac{5}{11}+\\dfrac{1}{2}\\cdot\\dfrac{6}{11}\\right)\\cdot \\dfrac{1}{12}+\\dfrac{7}{11}\\cdot\\dfrac{5}{12}+\\dfrac{5}{11}\\cdot\\dfrac{6}{12}=\\dfrac{71}{132}.$$"
+        }
+      ]
+    },
+    {
+      "id": "14",
+      "kind": "tf",
+      "stem": [
+        {
+          "type": "text",
+          "text": "Cho hàm số $y=f(x)=\\dfrac{x^2-5x+4}{x-5}$ với $x\\ne 5$. Xét tính  đúng sai của các mệnh đề sau"
+        }
+      ],
+      "options": [
+        [
+          {
+            "type": "text",
+            "text": "$f'(x)=1-\\dfrac{4}{(x-5)^2}$ với mọi $x\\ne 5$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "Đồ thị hàm số cắt trục hoành tại hai điểm phân biệt"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "Hàm số đạt cực đại tại $x=3$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "Giá trị cực tiểu bằng $3$"
+          }
+        ]
+      ],
+      "answer": [
+        true,
+        true,
+        true,
+        false
+      ],
+      "solution": [
+        {
+          "type": "text",
+          "text": "•  Ta có $f(x)=\\dfrac{x^2-5x+4}{x-5}=\\dfrac{x(x-5)+4}{x-5}=x+\\dfrac{4}{x-5}$.\n\n\t\t\t$\\Rightarrow f'(x)=1-\\dfrac{4}{(x-5)^2}$, $\\forall x\\neq 5$.\n\t\t\t\n•  Điều kiện xác định $x-5\\neq 0\\Leftrightarrow x\\neq 5$.\n\n\t\t\tThay $y=0$ vào phương trình của hàm số, ta có $$\\dfrac{x^2-5x+4}{x-5}=0\\Leftrightarrow x^2-5x+4=0\\Leftrightarrow\\left[\\begin{aligned}& x=4\\text {(TM)} \\\\ & x=1\\text{ (TM)}.\\end{aligned}\\right.$$\n\t\t\t$\\Rightarrow$ Đồ thị hàm số cắt trục hoành tại hai điểm phân biệt $(4;0)$ và $(1;0)$.\n\t\t\t\n•  Ta có $f'(x)=0\\Leftrightarrow \\dfrac{4}{(x-5)^2}=1\\Leftrightarrow (x-5)^2=4\\Leftrightarrow\\left[\\begin{aligned}& x-5=2 \\\\ & x-5=-2\\end{aligned}\\right.\\Leftrightarrow\\left[\\begin{aligned}& x=7 \\\\ & x=3.\\end{aligned}\\right.$\n\n\t\t\tTa có bảng biến thiên"
+        },
+        {
+          "type": "image",
+          "src": "assets/9f5dfcde15d8c6730ea9.svg",
+          "alt": "Hình vẽ TikZ"
+        },
+        {
+          "type": "text",
+          "text": "Dựa vào bảng biến thiên, hàm số đạt cực đại tại $x_{\\text{CĐ}}=3$.\n\t\t\t\n•  Giá trị cực đại của hàm số đã cho là $y_{\\text{CĐ}}=1$."
+        }
+      ]
+    },
+    {
+      "id": "15",
+      "kind": "tf",
+      "stem": [
+        {
+          "type": "row",
+          "left": [
+            {
+              "type": "text",
+              "text": "Người ta muốn tạo một giá đỡ bằng sắt bên cạnh một bức tường có hình dạng là đoạn cong $BDN$ như hình vẽ dưới, giá đỡ được gắn với tường bằng ba thanh sắt $AB$, $CD$, $MN$ cùng vuông góc với tường ($A$, $C$, $M$ thẳng hàng). Giá đỡ được xem như là một phần của đồ thị hàm số $y=\\log x$ trong mặt phẳng tọa độ $(Oxy)$ với trục tung trùng với hình chiếu vuông góc của giá đỡ lên mặt tường (đơn vị trên trục tính bằng mét). Biết $AB=10$ cm, $AM=1{,}4$ m và độ dài phần đồ thị của hàm số $y=f(x)$ liên tục trên đoạn $[a;b]$ được tính theo công thức $L=\\displaystyle\\int\\limits_{a}^{b}\\sqrt{1+\\left[f'(x)\\right]^2}\\mathrm{\\,d}x$. Xét tính đúng sai của các mệnh đề sau"
+            }
+          ],
+          "right": [
+            {
+              "type": "image",
+              "src": "assets/197da4a0c3c538975441.svg",
+              "alt": "Hình vẽ TikZ"
+            }
+          ]
+        }
+      ],
+      "options": [
+        [
+          {
+            "type": "text",
+            "text": "Đạo hàm của hàm số $y=\\log x$ là $y'=\\dfrac{1}{x\\ln 10}$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "Trong mặt phẳng tọa độ $(Oxy)$, điểm $B$ có hoành độ bằng $0{,}1$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "Trong mặt phẳng tọa độ $(Oxy)$, điểm $N$ có tung độ bằng $1{,}4$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "Độ dài giá đỡ bằng $2{,}97$ mét (kết quả được làm tròn đến hàng phần trăm)"
+          }
+        ]
+      ],
+      "answer": [
+        true,
+        true,
+        false,
+        true
+      ],
+      "solution": [
+        {
+          "type": "text",
+          "text": "•  Đạo hàm của hàm số $y=\\log x$ là $y'=\\dfrac{1}{x\\ln 10}$.\n\t\t\t\n•  Vì $AM$ nằm trên trục $Oy$ và $AB=10\\text{ cm}=0{,}1\\text{ m}$ nên hoành độ của điểm $B$ chính bằng $AB$ và bằng $0{,}1$.\n\t\t\t\n•  Đặt hệ trục tọa độ $Oxy$ như hình vẽ."
+        },
+        {
+          "type": "image",
+          "src": "assets/92f96d3bb25b3a25fa9b.svg",
+          "alt": "Hình vẽ TikZ"
+        },
+        {
+          "type": "text",
+          "text": "Thay $x_B=0{,}1$ vào phương trình của hàm số $y=\\log x$, ta có $y_B=\\log 0{,}1=-1$.\n\n\t\t\t$\\Rightarrow B(0{,}1,-1)\\Rightarrow A(0,-1)\\Rightarrow OA=1$.\n\n\t\t\t$\\Rightarrow A$ nằm phía dưới trục $Ox$.\n\n\t\t\tMà $AM=1{,}4$ và $OA=1$ nên $M$ phải nằm phía trên trục $Ox$.\n\n\t\t\tTa có $AM=AO+OM\\Leftrightarrow 1{,}4=1+OM\\Leftrightarrow OM=0{,}4$.\n\n\t\t\t$\\Rightarrow M(0;0{,}4)$ hay $N$ có tung độ bằng $0{,}4$.\n\t\t\t\n•  Thay $y_N=0{,}4$ vào hàm số $y=\\log x$, ta có $0{,}4=\\log x_N\\Leftrightarrow x_N=10^{0{,}4}$.\n\n\t\t\t$\\Rightarrow$ Độ dài của giá đỡ là $\\displaystyle\\int\\limits_{0{,}1}^{10^{0{,}4}} \\sqrt{1+\\left(\\dfrac{1}{x\\ln 10}\\right)^2}\\mathrm{\\,d}x\\approx 2{,}97$ mét."
+        }
+      ]
+    },
+    {
+      "id": "16",
+      "kind": "tf",
+      "stem": [
+        {
+          "type": "text",
+          "text": "Trong không gian với hệ trục tọa độ $(Oxyz)$, cho điểm $A(1;2;3)$ và điểm $B(2;3;4)$. Gọi $M$ là giao điểm của đường thẳng qua hai điểm $A$, $B$ với mặt phẳng $(Oxy)$, $N$ thuộc trục $Oz$ sao cho $AN$ vuông góc với $AB$. Xét tính đúng sai của các mệnh đề sau"
+        }
+      ],
+      "options": [
+        [
+          {
+            "type": "text",
+            "text": "$\\overrightarrow{AB}=(1;1;1)$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "Hoành độ của điểm $M$ bằng $-1$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "$MA=-3AB$"
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "$\\tan\\widehat{NMB}=\\dfrac{\\sqrt{42}}{9}$"
+          }
+        ]
+      ],
+      "answer": [
+        true,
+        false,
+        false,
+        true
+      ],
+      "solution": [
+        {
+          "type": "text",
+          "text": "•  Ta có $\\overrightarrow{AB}=(1;1;1)$.\n\t\t\t\n•  Phương trình tham số của đường thẳng $AB$ là $\\left\\{\\begin{aligned}& x=1+t \\\\ & y=2+t\\\\ & z=3+t.\\end{aligned}\\right.$\n\n\t\t\tPhương trình mặt phẳng $(Oxy)$ là $z=0$.\n\n\t\t\tThay phương trình của $AB$ vào mặt phẳng $(Oxy)$, ta có $\\left\\{\\begin{aligned}& x=1+t \\\\ & y=2+t\\\\ & 0=3+t\\end{aligned}\\right.\\Leftrightarrow\\left\\{\\begin{aligned}& x=-2 \\\\ & y=-1\\\\ & t=-3.\\end{aligned}\\right.$\n\n\t\t\t$\\Rightarrow M(-2;-1;0)$.\n\t\t\t\n•  Ta có $\\overrightarrow{MA}=(3;3;3)\\Rightarrow MA=3\\sqrt{3}$ và $AB=\\sqrt{3}$.\n\n\t\t\t$\\Rightarrow MA=3AB$.\n\t\t\t\n•  Vì $N$ thuộc trục $Oz$ nên $N(0;0;c)$.\n\n\t\t\tTa có $\\overrightarrow{AN}=(-1;-2;c-3)$.\n\n\t\t\tVì $AN\\perp AB$ nên $\\overrightarrow{AN}\\cdot\\overrightarrow{AB}=0\\Leftrightarrow 1\\cdot(-1)+1\\cdot(-2)+1\\cdot(c-3)=0\\Leftrightarrow c=6$.\n\n\t\t\t$\\Rightarrow N(0;0;6)$.\n\n\t\t\tTa có $\\overrightarrow{MN}=(2;1;6)$ và $\\overrightarrow{MB}=(4;4;4)$.\n\n\t\t\t$\\Rightarrow\\cos\\widehat{NMB}=\\cos\\left(\\overrightarrow{MN},\\overrightarrow{MB}\\right)=\\dfrac{\\overrightarrow{MN}\\cdot\\overrightarrow{MB}}{\\left|\\overrightarrow{MN}\\right|\\cdot\\left|\\overrightarrow{MB}\\right|}=\\dfrac{3\\sqrt{123}}{41}>0$.\n\n\t\t\t$\\Rightarrow\\widehat{NMB}$ nhọn $\\Rightarrow\\tan\\widehat{NMB}>0$.\n\n\t\t\tTa có $\\tan\\widehat{NMB}=\\sqrt{\\dfrac{1}{\\cos^2\\widehat{NMB}}-1}=\\dfrac{\\sqrt{42}}{9}$."
+        }
+      ]
+    },
+    {
+      "id": "17",
+      "kind": "short",
+      "stem": [
+        {
+          "type": "text",
+          "text": "An và Bình rất giỏi Toán, cùng tham gia một trò chơi, đầu tiên An bốc ngẫu nhiên một thẻ từ hộp thứ nhất chứa sáu thẻ giống nhau được đánh số từ $1$ đến $6$, tiếp theo Bình bốc ngẫu nhiên một thẻ từ hộp thứ hai chứa bốn thẻ giống nhau được đánh số từ $1$ đến $4$. Gọi số An bốc được là $a$ và số của Bình là $b$, sau đó hai người cùng tính giá trị của tích phân $I=\\displaystyle\\int\\limits_{0}^{a}x^b \\mathrm{\\,d}x$. Nếu kết quả $I$ là một số nguyên thì An thắng, ngược lại Bình thắng. Tính xác suất An thắng cuộc (kết quả làm tròn đến hàng phần trăm)."
+        }
+      ],
+      "options": [],
+      "answer": "0{,}38",
+      "solution": [
+        {
+          "type": "text",
+          "text": "Ta có $n(\\Omega)=6\\cdot 4=24$.\n\n\t\tGọi $A\\colon$ là biến cố “ An thắng cuộc”.\n\t\tTa có $I=\\displaystyle\\int\\limits_{0}^{a} x^b \\mathrm{\\,d}x=\\dfrac{x^{b+1}}{b+1}\\Big|^a_0=\\dfrac{a^{b+1}}{b+1}$.\n\n\t\tĐể bạn An thằng thì $I$ là một số nguyên hay $a^{b+1}$ chia hết cho $b+1$.\n\n\t\t\n\n\t\t\t\n•  Nếu $b=1$, ta có $b+1=2$.\n\n\t\t\t$\\Rightarrow a\\in\\{2;4;6\\}$.\n\t\t\t\n•  Nếu $b=2$, ta có $b+1=3$.\n\n\t\t\t$\\Rightarrow a\\in\\{3;6\\}$.\n\t\t\t\n•  Nếu $b=3$, ta có $b+1=4$.\n\n\t\t\t$\\Rightarrow a\\in\\{2;4;6\\}$.\n\t\t\t\n•  Nếu $b=4$, ta có $b+1=5$.\n\n\t\t\t$\\Rightarrow a\\in\\{5\\}$.\n\t\t\n\n\t\t$\\Rightarrow n(A)=9$.\n\n\t\tXác suất để An thắng cuộc là $\\mathrm{P}(A)=\\dfrac{n(A)}{n(\\Omega)}=\\dfrac{9}{24}=\\dfrac{3}{8}=\\approx0{,}38$."
+        }
+      ]
+    },
+    {
+      "id": "18",
+      "kind": "short",
+      "stem": [
+        {
+          "type": "text",
+          "text": "Một hộ sản xuất và kinh doanh một mặt hàng A, biết rằng chi phí để sản xuất $x$ kg ($x>0$) mặt hàng A là $\\dfrac{2x^2+x}{x+1}$ (đơn vị triệu đồng), trong lúc đó bán ra mỗi kg là $3$ triệu đồng. Hỏi cần sản xuất bao nhiêu kg mặt hàng A để lợi nhuận đạt $15$ triệu đồng (kết quả làm tròn đến hàng phần chục)."
+        }
+      ],
+      "options": [],
+      "answer": "14{,}1",
+      "solution": [
+        {
+          "type": "text",
+          "text": "Doanh thu mà cửa hàng thu được khi bán $x$ sản phẩm là $3x$ (triệu đồng).\n\n\t\tLợi nhuận mà cửa hàng thu được khi bán $x$ sản phẩm là $f(x)=3x-\\dfrac{2x^2+x}{x+1}=\\dfrac{x^2+2x}{x+1}$ (triệu đồng).\n\n\t\tĐể lợi nhuận đạt $15$ triệu đồng thì \\begin{align*}\n\t\t\tf(x)=15&\\Leftrightarrow\\dfrac{x^2+2x}{x+1}=15\\Leftrightarrow x^2+2x=15x+15\\Leftrightarrow x^2-13x-15=0\\\\\n\t\t\t&\\Leftrightarrow\\left[\\begin{aligned}& x=\\dfrac{13+\\sqrt{229}}{2}\\approx14{,}1\\text{ (TM)} \\\\ & x=\\dfrac{13\\sqrt{229}}{2}\\text{ (loại)}.\\end{aligned}\\right.\n\t\t\\end{align*}"
+        }
+      ]
+    },
+    {
+      "id": "19",
+      "kind": "short",
+      "stem": [
+        {
+          "type": "text",
+          "text": "Dòng Hương hiền hòa trong xanh, lững lờ trôi giữa lòng thành phố Huế cổ kính và mộng mơ. Nhìn từ trên cao, hai bờ sông trải dài như hai đường thẳng song song. Cột cờ Phu Văn Lâu sừng sững cao $54{,}5$ mét như là một chứng tích hào hùng của lịch sử. Biết rằng hai bờ sông cách nhau $400$ mét và chân cột cờ (hình chiếu vuông góc của đỉnh cột cờ xuống mặt đất) nằm cách mép sông gần nhất một khoảng $200$ mét. Có hai bạn học sinh đứng ở hai bờ sông, bạn học sinh A ở cùng bờ với cột cờ nhìn đỉnh cột cờ so với mặt đất một góc $\\alpha$ với $\\tan\\alpha=0{,}1$ và bạn học sinh B đứng ở bờ bên kia nhìn đỉnh cột cờ so với mặt đất một góc $\\beta$ với $\\tan\\beta=0{,}07$. Hỏi hai bạn học sinh cách nhau xa nhất là bao nhiêu mét? (Giả sử rằng mặt đất là bằng phẳng và tầm mắt hai bạn học sinh ngang với mặt đất, kết quả làm tròn đến hàng đơn vị)."
+        },
+        {
+          "type": "image",
+          "src": "assets/90d4238bacda166c3d7e.svg",
+          "alt": "Bảng LaTeX / bố cục hình"
+        }
+      ],
+      "options": [],
+      "answer": "1080",
+      "solution": [
+        {
+          "type": "text",
+          "text": "Ta có $\\tan\\alpha=\\dfrac{SH}{AH}\\Leftrightarrow AH=\\dfrac{SH}{\\tan\\alpha}=\\dfrac{54{,}5}{0{,}1}=545$ và $\\tan\\beta=\\dfrac{SH}{BH}\\Leftrightarrow BH=\\dfrac{SH}{\\tan\\beta}=\\dfrac{54{,}5}{0{,}07}=\\dfrac{5450}{7}$.\n\n\t\tGọi $I$, $K$ lần lượt là hình chiếu của $H$ tới hai mép sông, $A'$ là điểm đối xứng của $A$, $B'$ là điểm đối xứng của $B$ như hình vẽ dưới."
+        },
+        {
+          "type": "image",
+          "src": "assets/de0559fca25b51557980.svg",
+          "alt": "Hình vẽ TikZ"
+        },
+        {
+          "type": "text",
+          "text": "$\\Rightarrow HA=HA'$ và $HB=HB'$.\n\n\t\t$\\Rightarrow$ Học sinh $A$ có thể đứng ở vị trí $A$ hoặc $A'$; học sinh $B$ có thể đứng ở vị trí $B$ hoặc $B'$.\n\n\t\t$\\Rightarrow$ Khoảng cách giữa hai học sinh lớn nhất là $AB'$ (hay $A'B$).\n\n\t\tKẻ $B'M\\perp AA'$.\n\n\t\t$\\Rightarrow B'MIK$ là hình chữ nhật.\n\n\t\t$\\Rightarrow MI=B'K=BK$.\n\n\t\tTa có $HK=HI+IK=200+400=600$.\n\n\t\tXét $\\triangle HBK$ vuông tại $K$ có $BK=\\sqrt{HB^2-HK^2}\\approx 496{,}16$.\n\n\t\tXét $\\triangle HAI$ vuông tại $I$ có $AI=\\sqrt{HA^2-HI^2}\\approx 506{,}98$.\n\n\t\t$\\Rightarrow AM=AI+MI=AI+BK=1003{,}14$.\n\n\t\tXét $\\triangle AB'M$ vuông tại $M$ có $AB'=\\sqrt{AM^2+B'M^2}\\approx 1080$."
+        }
+      ]
+    },
+    {
+      "id": "20",
+      "kind": "short",
+      "stem": [
+        {
+          "type": "text",
+          "text": "Đất sét là một dạng vật chất đặc và mềm, có thể tạo thành nhiều hình dạng khác nhau nhưng thể tích không đổi. Đầu tiên ta có một cục đất sét với thể tích $1000$ cm$^3$, người ta nặn thành một khối lập phương đặc, sau đó khoét phần đất sét ở giữa để tạo thành một chậu không nắp (phần trong của chậu có dạng hình hộp chữ nhật) có độ dày bốn mặt bên và độ dày đáy bằng nhau và bằng $\\dfrac{1}{10}$ cạnh của khối lập phương. Phần đất sét còn dư cũng được nặn thành một khối lập phương đặc và cũng khoét phần đất sét ở giữa để tạo thành một chậu không nắp với tỉ lệ giữa độ dày của các mặt và cạnh khối lập phương như trên. Cứ tiếp tục như vậy cho đến khi được $5$ cái chậu. Tính tổng thể tích nước mà $5$ chậu đó có thể chứa (đơn vị là cm$^3$, kết quả làm tròn đến hàng đơn vị)."
+        }
+      ],
+      "options": [],
+      "answer": "1272",
+      "solution": [
+        {
+          "type": "text",
+          "text": "Gọi $a_i$ là cạnh của khối lập phương thứ $i$, với $i\\in\\{1;2;\\ldots;5\\}$.\n\n\t\tVì thể tích cục đất sét là $1000$ cm$^3$ nên $a_1^3=1000\\Leftrightarrow a_1=10$ cm.\n\n\t\tVì chúng ta khoét phần đất sét ở giữa để tạo thành một cái chậu không nắp có độ dày bốn mặt bên và độ dày đáy bằng nhau và bằng $\\dfrac{1}{10}$ cạnh của khối lập phương nên chiều cao của khối hộp chữ nhật bị khoét là $10-\\dfrac{1}{10}\\cdot 10=9$ cm, chiều dài và chiều rộng của khối hộp chữ nhật bị khoét là $10-2\\cdot\\dfrac{1}{10}\\cdot 10=8$ cm.\n\n\t\t$\\Rightarrow$ Thể tích nước ở chậu thứ nhất là $V_1=8\\cdot 8\\cdot 9=576$ cm$^3$.\n\n\t\tVì thể tích khối lập phương sau bằng thể tích phần đất sét bị khoét ở bước trước, nên phần đất sét còn dư để làm chậu tiếp theo là $576$ cm$^3$.\n\n\t\t$\\Rightarrow a_2^3=576\\Leftrightarrow a_2=\\sqrt[3]{576}$.\n\n\t\tKhối hộp bị khoét lần thứ hai có chiều cao là $a_2-\\dfrac{1}{10}\\cdot a_2=\\dfrac{9a_2}{10}$, chiều rộng và chiều dài là $a_2-2\\cdot\\dfrac{1}{10}\\cdot a_2=\\dfrac{8a_2}{10}$.\n\n\t\t$\\Rightarrow$ Thể tích nước ở chậu thứ hai là $V_2=\\dfrac{9a_2}{10}\\cdot\\dfrac{8a_2}{10}\\cdot\\dfrac{8a_2}{10}=\\dfrac{576}{1000}\\cdot a^3_2=0{,}576 V_1$.\n\n\t\t$\\Rightarrow$ Thể tích nước ở các chậu lập thành cấp số nhân $(V_n)$ với $V_1=576$ và công bội $q=0{,}576$.\n\n\t\t$\\Rightarrow$ Tổng thể tích nước mà $5$ chậu có thể chứa là $S_5=\\dfrac{V_1(1-q^5)}{1-q}=\\dfrac{576(1-0{,}576^5)}{1-0{,}576}\\approx 1272$ (cm$^3$)."
+        }
+      ]
+    },
+    {
+      "id": "21",
+      "kind": "short",
+      "stem": [
+        {
+          "type": "text",
+          "text": "Hằng năm trước ngày Khai giảng năm học mới, Ủy ban nhân dân thành phố Huế giao Sở Giáo dục và Đào tạo tổ chức Lễ Tuyên dương học sinh đạt danh hiệu “ Học sinh danh dự toàn trường”\\ dành cho những học sinh xuất sắc nhất của mỗi trường phổ thông trên địa bàn thành phố. Trong Lễ Tuyên dương, Ban tổ chức vinh danh các học sinh theo lượt nhận, mỗi lượt có $10$ học sinh, với những lượt có $5$ học sinh nam và $5$ học sinh nữ thì Ban tổ chức muốn các học sinh này đứng thành một hàng mà nam nữ xen kẽ. Tuy nhiên khi xếp hàng với lượt có $5$ học sinh nam và $5$ học sinh nữ thì Ban tổ chức nhận thấy các học sinh này không đứng xen kẽ nhưng chỉ cần đổi chỗ hai học sinh nào đó thì được hàng có nam nữ đứng xen kẽ, cách xếp này gọi là “ cách xếp lỗi”. Gọi $D$ là số “ cách xếp lỗi”\\ như trên, xác định giá trị của $\\dfrac{D}{100}$."
+        }
+      ],
+      "options": [],
+      "answer": "7200",
+      "solution": [
+        {
+          "type": "text",
+          "text": "Vì khi xếp hàng với lượt có $5$ học sinh nam và $5$ học sinh nữ thì Ban tổ chức nhận thấy các học sinh này không đứng xen kẽ nhưng chỉ cần đổi chỗ hai học sinh nào đó thì được hàng có nam nữ đứng xen kẽ nên để có thể như thế, ta làm như sau\n\t\t\n\n\t\t\t\n•  Bước 1: Xếp $10$ học sinh sao cho $5$ học sinh nam và $5$ học sinh nữ xếp xen kẽ.\n\t\t\t\n\n\t\t\t\t\n•  Xếp $5$ học sinh nam có $5!$ cách.\n\t\t\t\t\n•  Xếp $5$ học sinh nữ xen kẽ giữa $5$ học sinh nam có $5!$ cách.\n\t\t\t\t\n•  Hoán đổi vị trí giữa nam và nữ có $2$ cách.\n\t\t\t\n\n\t\t\t$\\Rightarrow$ Số cách xếp là $5!\\cdot 5!\\cdot 2=28800$ cách.\n\t\t\t\n•  Bước 2: Hoán đổi $1$ cặp nam, nữ để tạo thành cách xếp lỗi.\n\t\t\t\n\n\t\t\t\t\n•  Chọn $1$ nam trong $5$ nam để hoán đổi có $\\mathrm{C}^1_5=5$ cách.\n\t\t\t\t\n•  Chọn $1$ nữ trong $5$ nữ để hoán đổi có $\\mathrm{C}^1_5=5$ cách.\n\t\t\t\n\n\t\t\t$\\Rightarrow$ Số cách hoán đổi là $5\\cdot 5=25$ cách.\n\t\t\n\n\t\t$\\Rightarrow n(D)=25\\cdot 28800=720000$.\n\n\t\t$\\Rightarrow\\dfrac{D}{100}=7200$."
+        }
+      ]
+    },
+    {
+      "id": "22",
+      "kind": "short",
+      "stem": [
+        {
+          "type": "text",
+          "text": "Cho hình chóp cụt tam giác đều $ABC.MNP$ có đáy lớn là tam giác $ABC$ với độ dài cạnh bằng $6$, chiều cao của hình chóp cụt bằng $8$. Gọi $G$ là trọng tâm tam giác $MNP$. Tính khoảng cách giữa hai đường thẳng $AG$ và $BC$ (kết quả làm tròn đến hàng phần trăm)."
+        }
+      ],
+      "options": [],
+      "answer": "4{,}77",
+      "solution": [
+        {
+          "type": "row",
+          "left": [
+            {
+              "type": "text",
+              "text": "Gọi $O$ là trung điểm của $BC$ và $I$ là tâm của $\\triangle ABC$.\n\n\t\t\t$\\Rightarrow OB=OC=\\dfrac{BC}{2}=3$.\n\n\t\t\tVì $\\triangle ABC$ đều.\n\n\t\t\t$\\Rightarrow AO\\perp BC$, $AO=\\dfrac{AB\\sqrt{3}}{2}=3\\sqrt{3}$ và $OI=\\dfrac{1}{3}AO=\\sqrt{3}$.\n\n\t\t\tĐặt hệ tọa độ $Oxyz$ như hình vẽ.\n\n\t\t\t$\\Rightarrow A\\left(3\\sqrt{3};0;0\\right)$, $B(0;3;0)$, $C(0;-3;0)$ và $I\\left(\\sqrt{3};0;0\\right)$.\n\n\t\t\tVì chiều cao của hình chóp cụt bằng $8$ nên $GI=8$.\n\n\t\t\t$\\Rightarrow G(\\sqrt{3};0;8)$."
+            }
+          ],
+          "right": [
+            {
+              "type": "image",
+              "src": "assets/309b6c91e5ea6f74b728.svg",
+              "alt": "Hình vẽ TikZ"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Ta có $\\overrightarrow{AG}=(-2\\sqrt{3};0;8)$, $\\overrightarrow{BC}=(0;-6;0)$ và $\\overrightarrow{AB}=(-3\\sqrt{3};3;0)$.\n\n\t\t$\\Rightarrow\\left[\\overrightarrow{AG},\\overrightarrow{BC}\\right]=(48;0;12\\sqrt{3})$.\n\n\t\t$\\Rightarrow\\mathrm{d}(AG,BC)=\\dfrac{\\left|\\left[\\overrightarrow{AG},\\overrightarrow{BC}\\right]\\cdot\\overrightarrow{AB}\\right|}{\\left|\\left[\\overrightarrow{AG},\\overrightarrow{BC}\\right]\\right|}\\approx 4{,}77$."
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "mc": 0.25,
+    "tf": [
+      0.1,
+      0.25,
+      0.5,
+      1.0
+    ],
+    "short": 0.5
+  }
+}
