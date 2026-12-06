@@ -1,11 +1,12 @@
 """Local browser interface. No network service outside 127.0.0.1, no cloud secrets."""
-import sys, base64, json, mimetypes, re, secrets, unicodedata, shutil, tempfile, threading, webbrowser
+import uuid, zipfile, sys, base64, json, mimetypes, re, secrets, unicodedata, shutil, tempfile, threading, webbrowser
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
 from converter import convert, publish, ConvertError, within
 from scoring import DEFAULT_SCORING, scoring_info
 from uploads import prepare_upload
+from optimizer import PROFILES
 
 ROOT=Path(__file__).resolve().parents[2]; SITE=ROOT/'latex'; TOKEN=secrets.token_urlsafe(32)
 PAGE=Path(__file__).with_name('admin.html'); TMP=tempfile.TemporaryDirectory(prefix='ch1-admin-'); WORK=Path(TMP.name); PREVIEW=WORK/'preview'; HOST='127.0.0.1'; PORT=8765
@@ -14,7 +15,7 @@ def exam_slug(title, site):
     stem=unicodedata.normalize('NFKD',title.lower().replace('đ','d')).encode('ascii','ignore').decode()
     stem=re.sub(r'[^a-z0-9]+','-',stem).strip('-')[:40].rstrip('-') or 'de-thi'
     while True:
-        slug=stem+'-'+secrets.token_hex(5)
+        slug=stem[:20]+'-'+uuid.uuid4().hex
         if not (site/'exams'/slug).exists(): return slug
 
 def cloud_config():
@@ -38,13 +39,13 @@ def cloud_bundle(preview,slug,scoring,ack):
                 if not re.fullmatch(r'assets/[a-f0-9]+\.(svg|png|jpe?g|webp)',name): raise ConvertError('Tên hình không hợp lệ.')
                 if name not in assets:
                     raw=within(preview,name).read_bytes()
-                    if len(raw)>3000000: raise ConvertError('Ảnh quá lớn: '+name)
+                    if len(raw)>3000000: raise ConvertError('Ảnh vẫn vượt 3 MB: '+name+'. Chọn mức Tiết kiệm dung lượng và biên dịch lại; nếu vẫn lỗi, giảm ảnh gốc hoặc kiểm tra Pillow và pdftoppm.')
                     assets[name]=base64.b64encode(raw).decode('ascii')
             for x in v.values(): collect(x)
         elif isinstance(v,list):
             for x in v: collect(x)
     collect(doc)
-    if len(json.dumps(assets).encode())>11900000: raise ConvertError('Tổng ảnh quá lớn cho bản 1.7 (khoảng 9 MB ảnh gốc).')
+    if len(json.dumps(assets).encode())>11900000: raise ConvertError('Tổng ảnh vẫn vượt khoảng 9 MB. Chọn mức Tiết kiệm dung lượng và biên dịch lại hoặc chia đề.')
     if len(json.dumps(doc,ensure_ascii=False).encode())>2900000: raise ConvertError('Nội dung đề quá lớn.')
     return {'p_import_key':slug,'p_exam':doc,'p_assets':assets}
 
@@ -97,13 +98,20 @@ class Handler(BaseHTTPRequestHandler):
                 slug=exam_slug(title,SITE); minutes=exam_minutes(obj)
                 engine=obj.get('engine','pdflatex')
                 if engine not in ('pdflatex','xelatex'): raise ConvertError('Engine không hợp lệ.')
+                profile=None # Preserve original image bytes and vector output.
+                image_report=[]
                 self.server.preview_slug=None; shutil.rmtree(PREVIEW,ignore_errors=True)
                 # Separate images are matched to the source paths in an isolated input directory.
                 with tempfile.TemporaryDirectory(dir=WORK,prefix='upload-') as d:
                     source,matched,unused=prepare_upload(obj,Path(d))
                     view=PREVIEW/'latex'; view.mkdir(parents=True)
                     for f in ('index.html','style.css','scoring.js','runtime.js','app.js'): shutil.copy2(SITE/f,view/f)
-                    out=view/'exams'/slug; counts,images=convert(source,out,title,minutes,engine,True)
+                    out=view/'exams'/slug; counts,images=convert(source,out,title,minutes,engine,True,image_profile=None,image_report=None)
+                    # Keep original input files for later editing, outside public preview.
+                    with zipfile.ZipFile(WORK/'source.zip','w',compression=zipfile.ZIP_DEFLATED) as z:
+                        for f in Path(d).rglob('*'):
+                            if f.is_file(): z.write(f, f.relative_to(d))
+                    image_report=[{'name':f.name,'before':f.stat().st_size,'after':f.stat().st_size} for f in (out/'assets').iterdir() if f.is_file()]
                 entry={'id':slug,'title':title,'minutes':minutes,'timed':minutes is not None,'count':sum(counts.values()),'publicAnswers':True}
                 (view/'catalog.json').write_text(json.dumps([entry],ensure_ascii=False),encoding='utf-8')
                 self.server.preview_slug=slug
@@ -113,7 +121,7 @@ class Handler(BaseHTTPRequestHandler):
                     ans=re.sub(r'\s+','',str(q['answer'])).replace('{,}',',')
                     ans=re.sub(r'\\(?:d?frac|tfrac)\{([^{}]+)\}\{([^{}]+)\}',r'\1/\2',ans)
                     if len(ans)>4: short_warnings.append(i)
-                return self.respond({'counts':counts,'images':images,'slug':slug,'minutes':minutes,'timed':minutes is not None,'shortWarnings':short_warnings,'matchedImages':matched,'unusedImages':unused,'scoring':DEFAULT_SCORING,'url':f'/preview/latex/index.html?exam={slug}'})
+                return self.respond({'counts':counts,'images':images,'slug':slug,'minutes':minutes,'timed':minutes is not None,'shortWarnings':short_warnings,'matchedImages':matched,'unusedImages':unused,'imageReport':image_report,'scoring':DEFAULT_SCORING,'url':f'/preview/latex/index.html?exam={slug}'})
             if route=='/api/scoring':
                 slug=getattr(self.server,'preview_slug',None)
                 if not slug or obj.get('slug')!=slug: raise ConvertError('Cần chuyển đổi đề trước.')
@@ -122,33 +130,16 @@ class Handler(BaseHTTPRequestHandler):
                 doc['scoring'], info=scoring_info(doc['questions'],obj.get('scoring'))
                 p.write_text(json.dumps(doc,ensure_ascii=False,indent=2),encoding='utf-8')
                 return self.respond(info)
-            if route=='/api/cloud-bundle':
+            if route=='/api/drive-publish':
+                from drive_store import publish as drive_publish
                 slug=getattr(self.server,'preview_slug',None)
                 if not slug or obj.get('slug')!=slug: raise ConvertError('Cần biên dịch lại đề.')
-                return self.respond(cloud_bundle(PREVIEW/'latex'/'exams'/slug,slug,obj.get('scoring'),obj.get('ackNonTen')))
-            if route=='/api/publish':
-                slug=getattr(self.server,'preview_slug',None)
-                if not slug or obj.get('slug')!=slug: raise ConvertError('Cần chuyển đổi và xem trước lại.')
-                if obj.get('confirmed') is not True: raise ConvertError('Cần xác nhận công khai đề.')
-                with tempfile.TemporaryDirectory(dir=WORK) as d:
-                    out=Path(d)/'exam'; out.mkdir(); (out/'assets').mkdir()
-                    preview=PREVIEW/'latex'/'exams'/slug; doc=json.loads((preview/'exam.json').read_text(encoding='utf-8'))
-                    doc['scoring'], info=scoring_info(doc['questions'],obj.get('scoring'))
-                    if not info['isTen'] and obj.get('ackNonTen') is not True:
-                        raise ConvertError(f"Tổng điểm là {info['total']:g}, khác 10. Cần xác nhận trước khi đăng.")
-                    doc['publicAnswers']=obj.get('answers') is True
-                    if not doc['publicAnswers']:
-                        for q in doc['questions']: q.pop('answer',None); q.pop('solution',None)
-                    def paths(v):
-                        if isinstance(v,dict):
-                            if v.get('type')=='image': yield v['src']
-                            for x in v.values(): yield from paths(x)
-                        elif isinstance(v,list):
-                            for x in v: yield from paths(x)
-                    for asset in set(paths(doc)): shutil.copy2(within(preview,asset),within(out,asset))
-                    (out/'exam.json').write_text(json.dumps(doc,ensure_ascii=False,indent=2),encoding='utf-8')
-                    publish(out,SITE,slug)
-                return self.respond({'message':'Đã thêm đề vào mã nguồn trên máy. Chưa đưa lên GitHub.','path':f'latex/exams/{slug}/','catalog':'latex/catalog.json','total':info['total']})
+                bid=drive_publish(PREVIEW/'latex'/'exams'/slug,slug,obj.get('scoring'),obj.get('ackNonTen'),cloud_config(),obj.get('accessToken'),WORK/'source.zip')
+                return self.respond({'id':bid})
+            if route=='/api/drive-pdf':
+                from drive_store import publish_pdf
+                fid=publish_pdf(base64.b64decode(obj['data'],validate=True),obj['title'],obj['className'],obj['week'],cloud_config(),obj.get('accessToken'),obj['importKey'])
+                return self.respond({'id':fid})
             raise ConvertError('Đường dẫn không hợp lệ.')
         except (Exception,) as e: return self.respond({'error':str(e)},400)
 

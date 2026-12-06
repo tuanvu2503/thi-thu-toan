@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {handle} from '../cloudflare/worker.mjs';
+const env={SUPABASE_URL:'https://test.supabase.co',SUPABASE_PUBLISHABLE_KEY:'public',WEB_ORIGIN:'https://tuanvu2503.github.io'};
+const url='https://example.workers.dev/file?kind=task&id=12345678-1234-1234-1234-123456789abc&path=review';
+const req=(u=url,token='student')=>new Request(u,{headers:{Origin:env.WEB_ORIGIN,Authorization:'Bearer '+token}});
+let calls=[],tokens=0;
+const denied=await handle(req(),env,{fetcher:async(...a)=>{calls.push(a);return new Response('{}',{status:403})},tokenProvider:async()=>{tokens++;return 'reader'}});
+assert.equal(denied.status,403);assert.equal(tokens,0);assert.equal(calls.length,1);assert.equal(JSON.parse(calls[0][1].body).p_path,'review');
+const good=await handle(req(),env,{fetcher:async(u,o)=>{if(u.includes('supabase.co')){assert.equal(o.headers.Authorization,'Bearer student');return Response.json({id:'driveFile123',mime:'application/json'})}assert.match(u,/driveFile123\?alt=media$/);assert.equal(o.headers.Authorization,'Bearer reader');return new Response('private data')},tokenProvider:async()=>{tokens++;return 'reader'}});
+assert.equal(good.status,200);assert.equal(await good.text(),'private data');assert.equal(good.headers.get('cache-control'),'private, no-store');
+assert.equal((await handle(req(url.replace('review','../../secret')),env)).status,400);
+assert.equal((await handle(new Request(url),env)).status,401);
+assert.equal((await handle(new Request(url,{headers:{Origin:'https://evil.example',Authorization:'Bearer student'}}),env)).status,403);
+console.log('Drive Worker: deny, authorize, exact mapping, private headers, traversal and origin checks passed');

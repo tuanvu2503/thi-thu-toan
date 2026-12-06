@@ -4,3 +4,12 @@ __pycache__/
 .env.*
 .venv/
 _site/
+# Google / Cloudflare credentials are never published
+**/oauth-client.json
+**/drive-token.json
+**/drive-folder.json
+**/client_secret*.json
+**/service-account*.json
+**/drive-reader*.json
+.dev.vars
+.dev.vars.*

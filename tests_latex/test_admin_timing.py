@@ -10,7 +10,7 @@ class TimingTests(unittest.TestCase):
             with self.subTest(bad=bad),self.assertRaises(ConvertError):exam_minutes({'timed':True,'minutes':bad})
     def test_slug_and_publish(self):
         with tempfile.TemporaryDirectory() as d:
-            root=Path(d);site=root/'site';slug=exam_slug('Đề thi số 34',site);self.assertRegex(slug,r'^de-thi-so-34-[a-f0-9]{10}$');self.assertNotEqual(slug,exam_slug('Đề thi số 34',site))
+            root=Path(d);site=root/'site';slug=exam_slug('Đề thi số 34',site);self.assertRegex(slug,r'^de-thi-so-34-[a-f0-9]{32}$');self.assertNotEqual(slug,exam_slug('Đề thi số 34',site))
             src=ROOT/'tests_latex/fixtures/plain.tex';out=root/'untimed';convert(src,out,'Không giờ',None);doc=json.loads((out/'exam.json').read_text());self.assertIsNone(doc['minutes']);self.assertFalse(doc['timed']);publish(out,site,slug);entry=json.loads((site/'catalog.json').read_text())[0];self.assertFalse(entry['timed']);self.assertIsNone(entry['minutes'])
             out=root/'timed';convert(src,out,'Có giờ',90);doc=json.loads((out/'exam.json').read_text());self.assertEqual(doc['minutes'],90);self.assertTrue(doc['timed'])
 if __name__=='__main__':unittest.main()

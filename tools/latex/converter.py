@@ -135,8 +135,14 @@ def parse(s):
     return result
 
 class Renderer:
-    def __init__(self,root,out,engine,preamble):
-        self.root=root; self.out=out; self.engine=engine; self.preamble=preamble; self.assets=out/'assets'; self.assets.mkdir(); self.warnings=[]; self.cache={}
+    def __init__(self,root,out,engine,preamble,image_profile=None,image_report=None):
+        self.root=root; self.out=out; self.engine=engine; self.preamble=preamble; self.assets=out/'assets'; self.assets.mkdir(); self.warnings=[]; self.cache={}; self.image_profile=image_profile; self.image_report=image_report; self.image_cache={}
+    def finish_image(self,path,pdf=None):
+        if self.image_profile is not None:
+            from optimizer import optimize_asset
+            path,info=optimize_asset(path,self.image_profile,pdf)
+            if self.image_report is not None: self.image_report.append(info)
+        return "assets/"+path.name
     def run(self,args,cwd):
         try:
             p=subprocess.run(args,cwd=cwd,capture_output=True,timeout=90,encoding='utf-8',errors='replace')
@@ -161,11 +167,11 @@ class Renderer:
                 if not shutil.which(cmd[0]): continue
                 try:
                     self.run(cmd,work)
-                    if svg.is_file() and svg.stat().st_size: self.cache[key]='assets/'+svg.name; return self.cache[key]
-                except ConvertError as e: errors.append(str(e)); svg.unlink(missing_ok=True)
+                except ConvertError as e: errors.append(str(e)); svg.unlink(missing_ok=True); continue
+                if svg.is_file() and svg.stat().st_size: self.cache[key]=self.finish_image(svg,pdf); return self.cache[key]
             if shutil.which('pdftoppm'):
-                self.run(['pdftoppm','-singlefile','-r','200','-png',str(pdf),str(png.with_suffix(''))],work)
-                self.cache[key]='assets/'+png.name; return self.cache[key]
+                self.run(['pdftoppm','-singlefile','-r','600','-png',str(pdf),str(png.with_suffix(''))],work)
+                self.cache[key]=self.finish_image(png); return self.cache[key]
             raise ConvertError('Cần dvisvgm (PDF support/Ghostscript), pdftocairo hoặc pdftoppm. '+' '.join(errors))
     def image_path(self,name):
         candidates=[name] if Path(name).suffix else [name+x for x in ('.png','.jpg','.jpeg','.pdf')]
@@ -177,10 +183,11 @@ class Renderer:
     def image(self,name):
         p=self.image_path(name)
         ext=p.suffix.lower(); data=p.read_bytes(); key=hashlib.sha256(data).hexdigest()[:20]
+        if (key,ext) in self.image_cache: return self.image_cache[key,ext]
         if ext in ('.png','.jpg','.jpeg','.webp'):
-            out=self.assets/(key+ext); out.write_bytes(data); return 'assets/'+out.name
+            out=self.assets/(key+ext); out.write_bytes(data); self.image_cache[key,ext]=self.finish_image(out); return self.image_cache[key,ext]
         if ext=='.pdf' and shutil.which('pdftocairo'):
-            out=self.assets/(key+'.svg'); self.run(['pdftocairo','-svg','-f','1','-l','1',str(p),str(out)],self.root); return 'assets/'+out.name
+            out=self.assets/(key+'.svg'); self.run(['pdftocairo','-svg','-f','1','-l','1',str(p),str(out)],self.root); self.image_cache[key,ext]=self.finish_image(out,p); return self.image_cache[key,ext]
         raise ConvertError('Ảnh chỉ hỗ trợ PNG/JPG/WebP; PDF cần pdftocairo: '+name)
     def nodes(self,s):
         s=re.sub(r'\{\\centering\s*(?=\\begin\{(?:tblr|tabular)\})','',s)
@@ -227,7 +234,7 @@ class Renderer:
         s=''.join(chunks).strip()
         if s: nodes.append({'type':'text','text':s})
 
-def convert(src,out,title,minutes=45,engine='pdflatex',public_answers=False,preamble_path=None):
+def convert(src,out,title,minutes=45,engine='pdflatex',public_answers=False,preamble_path=None,image_profile=None,image_report=None):
     src=Path(src).resolve(); out=Path(out).resolve()
     if out.exists(): raise ConvertError('Thư mục kết quả đã tồn tại: '+str(out))
     if minutes is not None and (type(minutes) is not int or not 1<=minutes<=300): raise ConvertError('Thời gian phải từ 1 đến 300 phút.')
@@ -239,7 +246,7 @@ def convert(src,out,title,minutes=45,engine='pdflatex',public_answers=False,prea
         if extra.is_file(): pre+='\n'+extra.read_text(encoding='utf-8-sig')
         out.mkdir(parents=True)
         try:
-            r=Renderer(root,out,engine,pre); rendered=[]
+            r=Renderer(root,out,engine,pre,image_profile,image_report); rendered=[]
             for q in questions:
                 for fragment in [q['stem'],*q['options']]+([q['solution']] if public_answers else []):
                     for m in re.finditer(r'\\includegraphics\*?\b',fragment):
