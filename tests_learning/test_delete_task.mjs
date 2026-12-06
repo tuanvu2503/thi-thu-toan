@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import model from '../latex/learning/model.js';
 const src=fs.readFileSync(new URL('../latex/learning/portal.js',import.meta.url),'utf8');
-const ctx=vm.createContext({window:{addEventListener(){}},document:{getElementById:()=>({})},CH1LearningModel:model,CH1Learn:{},console});
+const ctx=vm.createContext({window:{addEventListener(){}},document:{getElementById:()=>({})},CH1LearningModel:model,CH1Learn:{},console,performance});
 vm.runInContext(src.replace(/\ninit\(\);\s*$/,'')+`
 member={id:'teacher',is_teacher:true};
 const a={id:'a',title:'de34',class_name:'12A1',week_start:'2026-11-30'};
@@ -17,6 +17,6 @@ const run=s=>vm.runInContext(s,ctx);
 await run('removeAssignedTask(a,control,status)');assert.equal(run('calls.length'),0);
 run('allow=true;member.is_teacher=false');await run('removeAssignedTask(a,control,status)');assert.equal(run('calls.length'),0);
 run('member.is_teacher=true;fail=true');await run('removeAssignedTask(a,control,status)');assert.equal(run('tasks.length'),2);assert.equal(run('attempts.length'),2);assert.equal(run('control.disabled'),false);assert.match(run('status.textContent'),/offline/);
-run('fail=false');await run('removeAssignedTask(a,control,status)');assert.equal(run('calls.at(-1)[0]'),'ch1_learn_delete_task');assert.equal(run('calls.at(-1)[1].p_task'),'a');assert.equal(run('tasks.length'),1);assert.equal(run('tasks[0].id'),'b');assert.equal(run('M.stats(attempts).average'),8);assert.equal(run('M.stats(attempts).wrong'),0);assert.equal(run('renders'),1);
+run('fail=false');await run('removeAssignedTask(a,control,status)');assert.equal(run('calls.at(-1)[0]'),'ch1_learn_delete_task');assert.equal(run('calls.at(-1)[1].p_task'),'a');assert.equal(run('tasks.length'),1);assert.equal(run('tasks[0].id'),'b');assert.equal(run('M.stats(attempts).average'),8);assert.equal(run('M.stats(attempts).wrong'),0);assert.equal(run('renders'),1);assert.equal(run('loads'),0,'deletion must not reload dashboard');
 run('member.is_teacher=false;load=async()=>{tasks=[];attempts=[]};');await run('refreshStudentOnFocus()');assert.equal(run('tasks.length'),0);assert.equal(run('M.stats(attempts).average'),null);assert.equal(run('renders'),2);
 console.log('PASS delete UI handler: cancel, student rejection, RPC failure, exact ID, score recalculation, student refresh');
