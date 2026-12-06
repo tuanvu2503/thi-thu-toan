@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict'),r=require('../latex/runtime.js'),s=require('../latex/scoring.js');
+const timed={minutes:90,timed:true},untimed={minutes:null,timed:false},now=100000;
+assert.equal(r.fresh(timed,now).end,now+5400000);
+assert.equal(r.fresh(untimed,now).end,null);
+assert.equal(r.clockText(r.remaining(r.fresh(timed,now),now)),'90:00');
+assert.equal(r.restore(timed,{answers:{x:'123'},end:now-1,submitted:false},now).autoSubmitted,true);
+assert.equal(r.restore(timed,{answers:{},end:now-1,submitted:true,autoSubmitted:false},now).autoSubmitted,false);
+assert.equal(r.restore(untimed,{answers:{},end:now-1,submitted:false},now).submitted,false);
+assert.equal(r.restore(timed,{answers:{},end:now+1000,submitted:false},now).end,now+1000);
+assert.equal(r.timed({minutes:45}),true);
+assert.deepEqual(r.cells('0,5'),['0',',','5','']);
+assert.deepEqual(r.cells('−12'),['-','1','2','']);
+assert.deepEqual(r.cells('12345'),['1','2','3','4']);
+for(const [answer,typed] of [['14{,}1','14,1'],['0{,}38','0,38'],['-4','-4'],['1080','1080'],['0{,}5','0,5']])assert.deepEqual(s.score({kind:'short',answer},r.cells(typed).join(''),s.normalize()),[5000,5000]);
+console.log('Runtime JS: all assertions passed');

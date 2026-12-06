@@ -1,0 +1,32 @@
+% File thử nghiệm TikZ, ảnh PNG, ex_test
+\begin{ex}
+Cho đồ thị hàm số $y=(x-1)^2$ như hình bên dưới.
+\begin{center}
+\begin{tikzpicture}[scale=.85]
+\draw[->] (-1.5,0)--(3.5,0) node[right]{$x$};
+\draw[->] (0,-.5)--(0,4.5) node[above]{$y$};
+\draw[blue,thick,domain=-1:3,samples=60] plot (\x,{(\x-1)^2});
+\node[below left] at (0,0) {$O$};
+\node[below] at (1,0) {$1$};
+\end{tikzpicture}
+\end{center}
+Giá trị nhỏ nhất của hàm số là
+\choice{$1$}{\True $0$}{$2$}{$-1$}
+\loigiai{Ta có $y=(x-1)^2\geq 0$.}
+\end{ex}
+\begin{ex}
+\immini{Cho tam giác $ABC$ như hình. Xét tính đúng sai của các mệnh đề.}{\includegraphics[width=4cm]{images/tam-giac.png}}
+\choiceTF{\True Tam giác có ba cạnh.}{Tam giác có bốn đỉnh.}{\True $AB+BC>AC$.}{\True Tổng ba góc bằng $180^\circ$.}
+\loigiai{Áp dụng các tính chất của tam giác.}
+\end{ex}
+\begin{ex}
+Cho bảng biến thiên sau.
+\begin{tikzpicture}
+\tkzTabInit[lgt=1.2,espcl=2]{$x$/1,$y'$/1,$y$/2}{$-\infty$,$0$,$+\infty$}
+\tkzTabLine{,+,z,-,}
+\tkzTabVar{-/$-\infty$,+/$2$,-/$-\infty$}
+\end{tikzpicture}
+Giá trị cực đại là bao nhiêu?
+\shortans[]{$2$}
+\loigiai{Giá trị cực đại là $2$.}
+\end{ex}
