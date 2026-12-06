@@ -9,7 +9,7 @@
 .tf-statement-inner{display:flex;gap:8px;align-items:baseline;min-width:0}
 .tf-letter{color:var(--brand);flex:none;font-weight:750}
 .tf-statement .content{min-width:0;flex:1;overflow-wrap:anywhere}
-.tf-statement mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden}
+.tf-statement mjx-container{max-width:100%}
 .tf-select{background:var(--tf-bg);padding:0;text-align:center;vertical-align:middle;position:relative;overflow:hidden}
 .tf-select:has(input:checked){background:var(--tf-selected);box-shadow:inset 0 0 0 1.5px #2563eb}
 .tf-hit{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
@@ -64,12 +64,12 @@ header{background:#1d4ed8}.hero,.card,.question,.sidebar,.result{box-shadow:0 2p
    a fallback for unusually wide MathJax environments or other markup. */
 .content,.learning-theory{overflow-x:auto;overscroll-behavior-x:contain}
 .content mjx-container[jax="CHTML"],.learning-theory mjx-container[jax="CHTML"]{
-  box-sizing:border-box;max-width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;
+  box-sizing:border-box;max-width:100%;min-width:0;overflow:visible;
   white-space:nowrap;overflow-wrap:normal;word-break:normal;
-  overscroll-behavior-x:contain;padding-block:.15em;
+  overscroll-behavior-x:contain;padding-block:.15em;padding-inline:.15em;
 }
-.content mjx-container[jax="CHTML"]:not([display="true"]),.learning-theory mjx-container[jax="CHTML"]:not([display="true"]){display:inline-block;vertical-align:middle}
-.content mjx-container[jax="CHTML"][display="true"],.learning-theory mjx-container[jax="CHTML"][display="true"]{display:block;text-align:left}
+.content mjx-container[jax="CHTML"]:not([display="true"]),.learning-theory mjx-container[jax="CHTML"]:not([display="true"]){display:inline-block;vertical-align:baseline}
+.content mjx-container[jax="CHTML"][display="true"],.learning-theory mjx-container[jax="CHTML"][display="true"]{display:block}
 .content mjx-container[jax="CHTML"]::-webkit-scrollbar,.learning-theory mjx-container[jax="CHTML"]::-webkit-scrollbar{height:5px}
 .content mjx-container[jax="CHTML"]::-webkit-scrollbar-thumb,.learning-theory mjx-container[jax="CHTML"]::-webkit-scrollbar-thumb{background:#a5b9d8;border-radius:6px}
 .math-scroll-note{color:var(--muted);font-size:12px;line-height:1.5;margin:0 0 12px;padding:8px 10px;border-left:3px solid #93b4ff;background:#eef4ff;border-radius:6px}
@@ -93,9 +93,11 @@ header{background:#1d4ed8}.hero,.card,.question,.sidebar,.result{box-shadow:0 2p
   .short-cells .short-cell{width:100%;min-width:0}
 }
 /* Local cue remains visible on phones with auto-hidden scrollbars. */
+.content mjx-container[jax="CHTML"].math-scrollable,.learning-theory mjx-container[jax="CHTML"]{overflow-x:auto;overflow-y:hidden}
+.content mjx-container[jax="CHTML"][display="true"].math-scrollable{text-align:left}
 .content mjx-container.math-scrollable{border-bottom:1px dashed #93b4ff;scrollbar-width:thin;scrollbar-color:#a5b9d8 transparent}
 .content mjx-container.math-scrollable:focus-visible{outline:2px solid #93b4ff;outline-offset:-2px}
-.content:has(>mjx-container.math-scrollable)::after{content:'↔ Vuốt ngang để xem hết công thức';display:block;white-space:normal;font:500 11px/1.45 system-ui,sans-serif;color:#475569;margin-top:4px}
+.content:has(>mjx-container.math-scrollable)::after{content:'↔ Cuộn ngang để xem hết công thức';display:block;white-space:normal;font:500 11px/1.45 system-ui,sans-serif;color:#475569;margin-top:4px}
 
 /* v1.10.2: post-submission semantic review, never reveal during the attempt. */
 :root{--review-green:#166534;--review-green-bg:#f0fdf4;--review-green-line:#86c99e;--review-red:#b91c1c;--review-red-bg:#fff1f2;--review-red-line:#e9a0a6}
@@ -134,3 +136,10 @@ header{background:#1d4ed8}.hero,.card,.question,.sidebar,.result{box-shadow:0 2p
 .navgrid button.review-nav-incorrect,.navgrid button.review-nav-incorrect:hover{background:#ffe4e6;border-color:var(--review-red-line);color:var(--review-red)}
 .navgrid button.review-nav-ungraded,.navgrid button.review-nav-ungraded:hover{background:#f1f5f9;border-color:#cbd5e1;color:#475569}
 @media(max-width:600px){.option:has(.review-choice-label){flex-wrap:wrap}.option .review-choice-label{flex-basis:100%;padding-left:28px}.review-chip{font-size:12px;padding:4px 6px}}
+
+/* v1.10.3: use available desktop width, keep phone layout and only scroll genuinely wide equations. */
+.math-scroll-note:not(.has-overflow){display:none}
+@media(min-width:1001px) and (pointer:fine){
+  main:has(>.layout){max-width:1600px;padding-inline:clamp(18px,2vw,36px)}
+  main:has(>.layout)>.layout{grid-template-columns:minmax(0,1fr) clamp(220px,20vw,270px);gap:clamp(16px,1.5vw,24px)}
+}

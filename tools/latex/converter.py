@@ -134,6 +134,40 @@ def parse(s):
         except ConvertError as e: raise ConvertError(f'Câu {n}: {e}') from e
     return result
 
+# Keep the list counter across math, illustrations and immini splits.  Run before
+# nodes() splits the LaTeX fragment into text/image/row nodes.
+_ITEMCHOICE_TOKENS = re.compile(
+    r'(?P<protected>\$\$.*?\$\$|(?<!\\)\$(?:\\.|[^$])*?\$|'
+    r'\\\[.*?\\\]|\\\(.*?\\\)|'
+    r'\\begin\{(?P<opaque>tikzpicture|tblr|tabular|align\*?|equation\*?)\}.*?\\end\{(?P=opaque)\})|'
+    r'(?P<env>\\(?P<action>begin|end)\s*\{(?P<list>itemchoice|itemize|enumerate)\})|'
+    r'(?P<item>\\item(?:ch)?\b)|(?P<escaped>\\\\)', re.S)
+
+def label_itemchoice(s):
+    """Preserve ex_test's alphabetic item labels in schema-1 text nodes."""
+    stack=[]; parts=[]; pos=0
+    while (m:=_ITEMCHOICE_TOKENS.search(s,pos)):
+        parts.append(s[pos:m.start()]); pos=m.end(); token=m.group()
+        if m.group('env'):
+            env=m.group('list'); action=m.group('action')
+            if action=='begin':
+                stack.append([env,0])
+                if env=='itemchoice':
+                    # Ignore optional layout parameters, just as text() did.
+                    pos=optional(s,pos); token='\n'
+            elif stack and stack[-1][0]==env:
+                stack.pop()
+                if env=='itemchoice': token='\n'
+        elif m.group('item') and stack and stack[-1][0]=='itemchoice':
+            stack[-1][1]+=1; n=stack[-1][1]; label=''
+            while n:
+                n,r=divmod(n-1,26); label=chr(97+r)+label
+            token='\n'+label+') '
+            # Avoid doubling the source whitespace after \itemch.
+            while pos<len(s) and s[pos] in ' \t\r\n': pos+=1
+        parts.append(token)
+    parts.append(s[pos:]); return ''.join(parts)
+
 class Renderer:
     def __init__(self,root,out,engine,preamble,image_profile=None,image_report=None):
         self.root=root; self.out=out; self.engine=engine; self.preamble=preamble; self.assets=out/'assets'; self.assets.mkdir(); self.warnings=[]; self.cache={}; self.image_profile=image_profile; self.image_report=image_report; self.image_cache={}
@@ -190,6 +224,7 @@ class Renderer:
             out=self.assets/(key+'.svg'); self.run(['pdftocairo','-svg','-f','1','-l','1',str(p),str(out)],self.root); self.image_cache[key,ext]=self.finish_image(out,p); return self.image_cache[key,ext]
         raise ConvertError('Ảnh chỉ hỗ trợ PNG/JPG/WebP; PDF cần pdftocairo: '+name)
     def nodes(self,s):
+        s=label_itemchoice(s)
         s=re.sub(r'\{\\centering\s*(?=\\begin\{(?:tblr|tabular)\})','',s)
         s=re.sub(r'(\\end\{(?:tblr|tabular)\})\s*\\par\s*\}',r'\1',s)
         nodes=[]; pos=0; pattern=r'\\begin\{(?:tikzpicture|tblr|tabular)\}|\\includegraphics\*?\b|\\immini\b'

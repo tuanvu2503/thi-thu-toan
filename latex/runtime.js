@@ -17,13 +17,33 @@ function chars(v){return Array.from(String(v??'').replace(/\s/g,'').replace(/\{,
 const cells=v=>Array.from({length:4},(_,i)=>chars(v)[i]||'');
 // Mark only genuinely wide equations, for a local scrolling cue and keyboard access.
 let mathRoot=null,mathFrame=0,mathWatching=false;
+function refreshMathOverflow(){
+ if(!mathRoot?.isConnected)return;
+ const formulas=Array.from(mathRoot.querySelectorAll('.content mjx-container[jax="CHTML"]'));
+ // Measure the rendered math box, not scrollWidth of its outer container:
+ // glyph overhangs and fractional pixels can otherwise create false scrollbars.
+ const flags=formulas.map(m=>{
+  const inner=m.querySelector('mjx-math');
+  if(!inner||m.clientWidth<=0)return false;
+  const css=root.getComputedStyle(m);
+  const available=m.clientWidth-parseFloat(css.paddingLeft||0)-parseFloat(css.paddingRight||0);
+  const width=inner.getBoundingClientRect().width;
+  return width>available+2;
+ });
+ formulas.forEach((m,i)=>{
+  m.classList.toggle('math-scrollable',flags[i]);
+  if(flags[i]){m.setAttribute('tabindex','0');m.setAttribute('title','Công thức dài — cuộn ngang để xem hết');}
+  else{m.removeAttribute('tabindex');m.removeAttribute('title');}
+ });
+ mathRoot.querySelectorAll('.math-scroll-note').forEach(note=>note.classList.toggle('has-overflow',flags.some(Boolean)));
+}
+function scheduleMathOverflow(){if(mathFrame)return;mathFrame=root.requestAnimationFrame(()=>{mathFrame=0;refreshMathOverflow()})}
 function markMathOverflow(node){
  if(!node?.querySelectorAll)return;
  mathRoot=node;
- const refresh=()=>{if(!mathRoot?.isConnected)return;for(const m of mathRoot.querySelectorAll('.content mjx-container[jax="CHTML"]')){const wide=m.clientWidth>0&&m.scrollWidth>m.clientWidth+2;m.classList.toggle('math-scrollable',wide);if(wide){m.setAttribute('tabindex','0');m.setAttribute('title','Công thức dài — vuốt hoặc cuộn ngang để xem hết');}else{m.removeAttribute('tabindex');m.removeAttribute('title');}}};
- const schedule=()=>{if(mathFrame)return;mathFrame=requestAnimationFrame(()=>{mathFrame=0;refresh()})};
- schedule();if(!mathWatching){mathWatching=true;root.addEventListener('resize',schedule,{passive:true});root.document?.fonts?.addEventListener?.('loadingdone',schedule);}
- root.document?.fonts?.ready?.then(schedule);
+ scheduleMathOverflow();
+ if(!mathWatching){mathWatching=true;root.addEventListener('resize',scheduleMathOverflow,{passive:true});root.document?.fonts?.addEventListener?.('loadingdone',scheduleMathOverflow);}
+ root.document?.fonts?.ready?.then(scheduleMathOverflow);
 }
 // Review colors describe correctness, not the literal True/False choice.
 function hasAnswer(q){return q.kind==='mc'?Number.isInteger(q.answer)&&q.answer>=0&&q.answer<(q.options?.length||4):q.kind==='tf'?Array.isArray(q.answer)&&q.answer.length===4&&q.answer.every(x=>typeof x==='boolean'):q.kind==='short'?q.answer!=null&&String(q.answer).trim()!=='':false;}
