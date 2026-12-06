@@ -1,0 +1,31 @@
+TOAN 2503 – BẢN VÁ v1.6.1 (từ v1.6)
+
+1. Đóng cửa sổ Python/cổng đăng đề cũ. Sao lưu D:\thi-thu-toan.
+2. Giải nén nội dung ZIP vào D:\thi-thu-toan, ghi đè file trùng.
+   Không ghi đè config.js, catalog.json, thư mục exams, hoặc SQL Supabase.
+3. Nhấp đúp CAI-MO-DANG-DE-TU-WEB.bat một lần. Script đăng ký URL
+   toan2503:// trong Registry của tài khoản Windows hiện tại (HKCU).
+   Không cần quyền Administrator. Không chạy tự động khi khởi động Windows.
+   Chỉ gọi Python và admin.py theo đường dẫn cố định, không nhận lệnh từ URL.
+   Nếu đổi thư mục website, chạy lại file cài đặt. Nếu muốn gỡ, chạy
+   GO-MO-DANG-DE-TU-WEB.bat. Không cần tắt bảo mật trình duyệt.
+4. GitHub Desktop: kiểm tra các file đã thay đổi, Commit to main, Push origin.
+   Cần đưa cả latex/catalog.json và latex/exams/<mã đề>/ lên GitHub nếu
+   các đề mới trước đó còn nằm trên máy. Chỉ đưa đề luyện tập có đáp án
+   được phép công khai; không đưa dữ liệu riêng tư hoặc secret key lên GitHub.
+5. Khi Actions báo Success, mở lại trang giáo viên, Ctrl+F5, tab Bài tập.
+   Bấm Hiện giao diện đăng đề, chọn Open/Cho phép nếu trình duyệt hỏi.
+   Nếu cổng đang chạy, tái sử dụng. Nếu khung bị chặn, mở tab riêng (sau khi
+   đã khởi động cổng), hoặc chạy MO-CONG-DANG-DE.bat như cũ.
+6. Bấm Làm mới kho đề. Danh sách hiện cả đề chưa công khai đáp án (bị khóa).
+   Nếu khung cục bộ kết nối, hệ thống hiển thị các đề chỉ có trên máy.
+   Nếu đề mới chưa hiện: kiểm tra Actions, catalog trực tuyến và hai file/thư
+   mục kể trên. Nếu không có đáp án công khai, chỉ đăng lại khi muốn luyện tập
+   công khai; đề bảo mật vẫn chưa được hỗ trợ bởi cơ chế giao bài hiện tại.
+
+Website: https://tuanvu2503.github.io/thi-thu-toan/latex/learning/
+Actions: https://github.com/tuanvu2503/thi-thu-toan/actions
+Catalog: https://tuanvu2503.github.io/thi-thu-toan/latex/catalog.json
+
+Kiểm thử: Python 21/21, JavaScript catalog/model/runtime/scoring, API localhost.
+Chưa chạy đăng ký Registry thực tế trên Windows hay kiểm tra trình duyệt của thầy.

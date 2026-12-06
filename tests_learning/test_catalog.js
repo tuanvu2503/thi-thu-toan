@@ -1,0 +1,12 @@
+'use strict';
+const assert=require('node:assert/strict'),C=require('../latex/learning/catalog.js');
+const local=C.normalize([{id:'de34-b7dd265cee',title:'de34',publicAnswers:true},{id:'de-private',title:'Chưa công khai',publicAnswers:false}]);
+assert.equal(local.length,2);
+assert.throws(()=>C.normalize({items:[]}));
+assert.equal(C.normalize([{id:'../bad',title:'x'},{id:'de1',title:'x',publicAnswers:'true'},{id:'de1',title:'dup'}]).length,1);
+assert.equal(C.normalize([{id:'de1',publicAnswers:'true'}])[0].publicAnswers,false);
+assert.deepEqual(C.compare([],local).pending,local);
+assert.deepEqual(C.compare(local,local).eligible,[local[0]]);
+assert.deepEqual(C.compare(local,local).withoutAnswers,[local[1]]);
+assert.equal(C.compare(local,local).pending.length,0);
+console.log('Catalog: all assertions passed');

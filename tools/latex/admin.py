@@ -1,5 +1,5 @@
 """Local browser interface. No network service outside 127.0.0.1, no cloud secrets."""
-import base64, json, mimetypes, re, secrets, unicodedata, shutil, tempfile, threading, webbrowser
+import sys, base64, json, mimetypes, re, secrets, unicodedata, shutil, tempfile, threading, webbrowser
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
@@ -36,7 +36,12 @@ class Handler(BaseHTTPRequestHandler):
         if not self.valid_host(): return self.respond({'error':'Host không hợp lệ'},403)
         path=unquote(urlsplit(self.path).path)
         if path=='/': return self.respond(PAGE.read_text(encoding='utf-8').replace('__TOKEN__',TOKEN),typ='text/html; charset=utf-8')
-        if path=='/api/status': return self.respond({'engines':{x:bool(shutil.which(x)) for x in ('pdflatex','xelatex','dvisvgm','pdftocairo','pdftoppm')}})
+        if path=='/api/status': return self.respond({'app':'toan2503-local-latex','engines':{x:bool(shutil.which(x)) for x in ('pdflatex','xelatex','dvisvgm','pdftocairo','pdftoppm')}})
+        if path=='/api/local-catalog':
+            try:
+                items=json.loads((SITE/'catalog.json').read_text(encoding='utf-8'))
+                return self.respond({'items':[{'id':x['id'],'title':x['title'],'publicAnswers':x.get('publicAnswers') is True} for x in items]})
+            except (OSError,ValueError,KeyError,TypeError): return self.respond({'items':[]})
         if path.startswith('/preview/'):
             try:
                 rel=path[len('/preview/'):]
@@ -111,6 +116,8 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__=='__main__':
     try:
-        server=HTTPServer((HOST,PORT),Handler); url=f'http://{HOST}:{PORT}/'; print('Toán 2503 Local LaTeX · '+url+'\nCtrl+C để thoát. Không đóng cửa sổ này trong khi biên dịch.'); threading.Timer(.5,lambda:webbrowser.open(url)).start(); server.serve_forever()
+        server=HTTPServer((HOST,PORT),Handler); url=f'http://{HOST}:{PORT}/'; print('Toán 2503 Local LaTeX · '+url+'\nCtrl+C để thoát. Không đóng cửa sổ này trong khi biên dịch.'); 
+        if '--no-browser' not in sys.argv: threading.Timer(.5,lambda:webbrowser.open(url)).start()
+        server.serve_forever()
     except KeyboardInterrupt: pass
     finally: TMP.cleanup()
