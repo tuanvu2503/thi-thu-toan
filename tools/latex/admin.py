@@ -30,7 +30,7 @@ class Handler(BaseHTTPRequestHandler):
     def respond(self,data,status=200,typ='application/json; charset=utf-8'):
         if isinstance(data,dict): data=json.dumps(data,ensure_ascii=False).encode()
         if isinstance(data,str): data=data.encode()
-        self.send_response(status); self.send_header('Content-Type',typ); self.send_header('Content-Length',str(len(data))); self.send_header('Cache-Control','no-store'); self.send_header('X-Content-Type-Options','nosniff'); self.end_headers(); self.wfile.write(data)
+        self.send_response(status); self.send_header('Content-Type',typ); self.send_header('Content-Length',str(len(data))); self.send_header('Cache-Control','no-store'); self.send_header('X-Content-Type-Options','nosniff'); self.send_header('Content-Security-Policy',"frame-ancestors 'self' https://tuanvu2503.github.io"); self.end_headers(); self.wfile.write(data)
     def valid_host(self): return self.headers.get('Host')==f'{HOST}:{self.server.server_port}'
     def do_GET(self):
         if not self.valid_host(): return self.respond({'error':'Host không hợp lệ'},403)
