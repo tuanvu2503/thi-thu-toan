@@ -5,7 +5,7 @@ const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const nonce='12345678-1234-1234-1234-123456789abc';
 const events={};const sent=[];let teacher=true;const popup={closed:false,focus(){},postMessage:(...x)=>sent.push(x)};
 const win={addEventListener:(k,f)=>events[k]=f,open:()=>popup};
-const ctx=vm.createContext({window:win,document:{getElementById:()=>({})},CH1LearningModel:{monday:()=>''},CH1Learn:{profile:async()=>({id:'t',is_teacher:teacher}),client:()=>({auth:{getSession:async()=>({data:{session:{user:{id:'t'},access_token:'a.b.c'}}})}})}});
+const ctx=vm.createContext({performance,console,window:win,document:{getElementById:()=>({})},CH1LearningModel:{monday:()=>''},CH1Learn:{profile:async()=>({id:'t',is_teacher:teacher}),client:()=>({auth:{getSession:async()=>({data:{session:{user:{id:'t'},access_token:'a.b.c'}}})}})}});
 vm.runInContext(read('latex/learning/portal.js').replace(/\ninit\(\);\s*$/,'')+'\nmember={id:"t",is_teacher:true};openUpload();',ctx);
 const request={origin:'http://127.0.0.1:8765',source:popup,data:{type:'toan2503-auth-request',nonce}};
 await events.message({...request,origin:'https://evil.example'});await events.message({...request,source:{}});await events.message({...request,data:{...request.data,nonce:'bad'}});assert.equal(sent.length,0);
