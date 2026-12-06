@@ -33,7 +33,7 @@ window.addEventListener('message',async e=>{
  if(signingOut||target!==uploadWindow){delete reply.token;reply.error='Phiên giáo viên đã đóng.';}
  target.postMessage(reply,LOCAL_UPLOAD_ORIGIN);
 });
-window.addEventListener('focus',()=>{if(member?.is_teacher&&teacherTab==='work'&&bankRefresh)bankRefresh(true)});
+window.addEventListener('focus',()=>{if(member?.is_teacher&&teacherTab==='work'&&bankRefresh)bankRefresh(true);else if(member&&!member.is_teacher)refreshStudentOnFocus()});
 function makeTeacherShell(){
  const shell=el('div','teacher-shell'), top=el('div'), tabs=el('div','teacher-tabs workspace-tiles'), theoryPanel=el('section','teacher-panel'), workPanel=el('section','teacher-panel');
  tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Quản lý học tập');
@@ -62,7 +62,23 @@ async function pages(make){const all=[];for(let offset=0;;offset+=500){const row
 async function load(){const db=L.client();const teacher=member.is_teacher;const data=await Promise.all([pages(()=>{let q=db.from('ch1_learn_tasks').select('id,class_name,week_start,due_on,title,exam_slug,topics').order('week_start',{ascending:false}).order('id');return teacher?q.eq('week_start',week):q}),pages(()=>db.from('ch1_learn_theory').select('*').eq('week_start',week).order('created_at').order('id')),teacher?Promise.resolve([]):pages(()=>db.from('ch1_learn_attempts').select('task_id,student_id,review,points,max_points,submitted_at').eq('student_id',member.id).order('submitted_at',{ascending:false}).order('task_id')),teacher?pages(()=>db.from('ch1_learn_members').select('*').order('display_name').order('id')):Promise.resolve([])]);[tasks,theory,attempts,members]=data;
  if(teacher&&tasks.length){for(let i=0;i<tasks.length;i+=30){const ids=tasks.slice(i,i+30).map(t=>t.id);attempts.push(...await pages(()=>db.from('ch1_learn_attempts').select('task_id,student_id,review,points,max_points,submitted_at').in('task_id',ids).order('task_id').order('student_id')))}}
 }
-let changingWeek=false;async function setWeek(value){if(value===week||changingWeek)return;changingWeek=true;const previous=week;week=value;try{await load();render()}catch(e){week=previous;error(e)}finally{changingWeek=false}}
+let changingWeek=false,deletingTask=false;
+async function refreshStudentOnFocus(){
+ if(changingWeek||signingOut||!member||member.is_teacher)return;
+ changingWeek=true;
+ const before=JSON.stringify([tasks,theory,attempts]);
+ try{await load();if(!signingOut&&before!==JSON.stringify([tasks,theory,attempts]))render()}catch(e){console.warn('Không làm mới được hồ sơ học tập',e)}finally{changingWeek=false}
+}
+async function removeAssignedTask(t,control,status){
+ if(!member?.is_teacher||deletingTask||changingWeek||signingOut)return;
+ if(!confirm(`Xóa bài tập “${t.title}” của lớp ${t.class_name}, tuần ${day(t.week_start)}?\n\nTất cả bài nộp, điểm và thống kê liên quan sẽ bị xóa vĩnh viễn. Đề gốc trong ngân hàng và Google Drive vẫn được giữ lại.`))return;
+ deletingTask=true;control.disabled=true;status.className='muted';status.textContent='Đang xóa bài tập…';
+ try{await L.ok(L.client().rpc('ch1_learn_delete_task',{p_task:t.id}));}
+ catch(e){status.className='error';status.textContent='Không xóa được bài tập: '+e.message;control.disabled=false;deletingTask=false;return}
+ tasks=tasks.filter(x=>x.id!==t.id);attempts=attempts.filter(x=>x.task_id!==t.id);
+ try{await load();render()}catch(e){render();error(Error('Đã xóa bài tập nhưng chưa tải lại được dữ liệu. Hãy tải lại trang. '+e.message))}finally{deletingTask=false}
+}
+async function setWeek(value){if(value===week||changingWeek||deletingTask)return;changingWeek=true;const previous=week;week=value;try{await load();render()}catch(e){week=previous;error(e)}finally{changingWeek=false}}
 function heading(){const h=add(el('div'),el('div','eyebrow',member.is_teacher?'Quản lý học tập':'Hồ sơ học tập cá nhân'),el('h1','',`Xin chào, ${member.is_teacher?member.display_name:'học sinh ' + member.display_name}`),el('p','muted',member.is_teacher?'Giao bài theo lớp, theo tuần và chuyên đề.':`Lớp ${member.class_name}`));return add(el('div','learning-top'),h,btn('Đăng xuất',signout,'secondary'))}
 function weekNav(){const input=el('input');input.type='date';input.value=week;input.setAttribute('aria-label','Chọn ngày trong tuần');input.onchange=()=>{if(input.value){setWeek(M.monday(new Date(input.value+'T12:00:00+07:00')))}};return add(el('div','learning-week'),btn('‹ Tuần trước',()=>{setWeek(M.plus(week,-7))},'secondary'),input,btn('Tuần sau ›',()=>{setWeek(M.plus(week,7))},'secondary'),btn('Tuần này',()=>{setWeek(M.monday())},'secondary'),el('small','',`${day(week)} – ${day(M.plus(week,6))}`))}
 function section(title){return add(el('section','learning-section'),el('h2','',title))}
@@ -96,7 +112,14 @@ sl.onchange=async()=>{doc=null;docKey=null;topicInputs=[];ab.disabled=true;tagBo
 refreshCatalog();
 af.onsubmit=async e=>{e.preventDefault();const bid=bankId(sl.value);if(assigning||!doc||docKey!==sl.value||(!bid&&!safe(sl.value)))return;assigning=true;ab.disabled=true;try{const topics=Object.fromEntries(topicInputs.map(([id,input])=>[id,input.value.trim()]));const common={p_class:ac.value,p_week:week,p_due:due.value,p_title:an.value.trim(),p_topics:topics};await L.ok(bid?L.client().rpc('ch1_bank_assign',{...common,p_bank:bid}):L.client().rpc('ch1_learn_create_task',{...common,p_slug:sl.value,p_exam:doc}));await load();render()}catch(e){as.textContent=e.message;as.className='error';ab.disabled=false}finally{assigning=false}};
 const theoryExisting=section('Lý thuyết đã đăng trong tuần'),tc=el('div','card');for(const t of theory.filter(x=>x.week_start===week))tc.append(add(el('div','learning-row'),add(el('div'),el('strong','',t.title),el('p','muted',t.class_name),theoryBody(t))));if(!tc.children.length)tc.append(el('p','muted','Chưa đăng lý thuyết trong tuần.'));theoryExisting.append(tc);theoryPanel.append(theoryExisting);
-const existing=section('Bài tập đã giao trong tuần');const ec=el('div','card');for(const t of tasks.filter(x=>x.week_start===week)){const total=members.filter(m=>!m.is_teacher&&m.class_name===t.class_name).length;const done=attempts.filter(a=>a.task_id===t.id).length;ec.append(add(el('div','learning-row'),el('strong','',t.title),el('small','',`${t.class_name} · ${done}/${total} đã nộp · Hạn ${day(t.due_on)}`)))}if(!ec.children.length)ec.append(el('p','muted','Chưa giao bài tập trong tuần.'));existing.append(ec);workContent.append(existing);
+const existing=section('Bài tập đã giao trong tuần');const ec=el('div','card'),deleteStatus=el('p','muted');deleteStatus.setAttribute('role','status');
+for(const t of tasks.filter(x=>x.week_start===week)){
+ const total=members.filter(m=>!m.is_teacher&&m.class_name===t.class_name).length;const done=attempts.filter(a=>a.task_id===t.id).length;
+ const remove=btn('Xóa',()=>removeAssignedTask(t,remove,deleteStatus),'secondary danger-text');remove.setAttribute('aria-label',`Xóa bài tập ${t.title} · ${t.class_name} · ${t.id}`);
+ const detail=add(el('div'),el('strong','',t.title),el('p','muted',`${t.class_name} · ${done}/${total} đã nộp · Hạn ${day(t.due_on)}`));
+ ec.append(add(el('div','learning-row'),detail,remove));
+}
+if(!ec.children.length)ec.append(el('p','muted','Chưa giao bài tập trong tuần.'));existing.append(ec,deleteStatus);workContent.append(existing);
 const results=section('Kết quả học sinh');const c=el('div','card');const table=el('table','learning-table'),tr=el('tr');for(const t of ['Học sinh','Lớp','Bài tập','Điểm','Câu chưa đúng'])tr.append(el('th','',t));table.append(add(el('thead'),tr));const tbody=el('tbody');for(const a of attempts){const t=tasks.find(x=>x.id===a.task_id);if(!t||t.week_start!==week)continue;const m=members.find(x=>x.id===a.student_id);const row=el('tr');for(const v of [m?.display_name||'Học sinh',m?.class_name||t.class_name,t.title,`${fmt(a.points)}/${fmt(a.max_points)}`,String((a.review||[]).filter(q=>q.correct===false).length)])row.append(el('td','',v));tbody.append(row)}table.append(tbody);c.append(add(el('div','learning-table-wrap'),table));if(!tbody.children.length)c.append(el('p','muted','Chưa có bài nộp trong tuần.'));results.append(c);workContent.append(results);
 const insight=section('Tiến bộ theo từng học sinh');const ic=el('div','card'),[ml,ms]=select('Học sinh',members.filter(x=>!x.is_teacher).map(x=>[x.id,x.display_name+' · '+x.class_name]));const out=el('div');let insightRequest=0;const refresh=async()=>{const request=++insightRequest;out.replaceChildren(el('p','muted','Đang tải lịch sử học sinh…'));try{if(!ms.value){out.replaceChildren(el('p','muted','Chưa có học sinh.'));return}const studentId=ms.value;const rows=await pages(()=>L.client().from('ch1_learn_attempts').select('task_id,student_id,review,points,max_points,submitted_at').eq('student_id',studentId).order('submitted_at',{ascending:false}).order('task_id'));if(request!==insightRequest)return;const s=M.stats(rows);out.replaceChildren(el('p','muted',`${s.scores.length} bài · TB ${fmt(s.average)}/10 · ${s.wrong} câu chưa đúng hoàn toàn`));for(const tip of M.tips(s))out.append(el('p','learning-note',tip));if(s.scores.length)out.append(chart(s));}catch(e){if(request===insightRequest)out.replaceChildren(el('p','error',e.message))}};ms.onchange=refresh;ic.append(add(el('div','learning-form'),ml),out);refresh();insight.append(ic);workContent.append(insight)}
 function render(){if(member.is_teacher){if(!teacherShell||!root.contains(teacherShell.shell)){teacherShell=makeTeacherShell();root.replaceChildren(teacherShell.shell)}teacherShell.top.replaceChildren(heading(),weekNav());teacher();teacherShell.rosterPanel.replaceChildren();teacherShell.activate(teacherTab)}else{teacherShell=null;root.replaceChildren(heading(),weekNav());student()}typeset()}

@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import model from '../latex/learning/model.js';
+const src=fs.readFileSync(new URL('../latex/learning/portal.js',import.meta.url),'utf8');
+const ctx=vm.createContext({window:{addEventListener(){}},document:{getElementById:()=>({})},CH1LearningModel:model,CH1Learn:{},console});
+vm.runInContext(src.replace(/\ninit\(\);\s*$/,'')+`
+member={id:'teacher',is_teacher:true};
+const a={id:'a',title:'de34',class_name:'12A1',week_start:'2026-11-30'};
+const b={...a,id:'b'};tasks=[a,b];attempts=[{task_id:'a',points:2,max_points:10,review:[{correct:false,topic:'Xác suất'}]},{task_id:'b',points:8,max_points:10,review:[]}];
+let allow=false, fail=false, calls=[], renders=0, loads=0;
+const control={disabled:false},status={};
+globalThis.confirm=()=>allow;
+L.client=()=>({rpc:async(name,args)=>{calls.push([name,args]);if(fail)throw Error('offline');}});L.ok=p=>p;
+load=async()=>{loads++};render=()=>{renders++};`,ctx);
+const run=s=>vm.runInContext(s,ctx);
+await run('removeAssignedTask(a,control,status)');assert.equal(run('calls.length'),0);
+run('allow=true;member.is_teacher=false');await run('removeAssignedTask(a,control,status)');assert.equal(run('calls.length'),0);
+run('member.is_teacher=true;fail=true');await run('removeAssignedTask(a,control,status)');assert.equal(run('tasks.length'),2);assert.equal(run('attempts.length'),2);assert.equal(run('control.disabled'),false);assert.match(run('status.textContent'),/offline/);
+run('fail=false');await run('removeAssignedTask(a,control,status)');assert.equal(run('calls.at(-1)[0]'),'ch1_learn_delete_task');assert.equal(run('calls.at(-1)[1].p_task'),'a');assert.equal(run('tasks.length'),1);assert.equal(run('tasks[0].id'),'b');assert.equal(run('M.stats(attempts).average'),8);assert.equal(run('M.stats(attempts).wrong'),0);assert.equal(run('renders'),1);
+run('member.is_teacher=false;load=async()=>{tasks=[];attempts=[]};');await run('refreshStudentOnFocus()');assert.equal(run('tasks.length'),0);assert.equal(run('M.stats(attempts).average'),null);assert.equal(run('renders'),2);
+console.log('PASS delete UI handler: cancel, student rejection, RPC failure, exact ID, score recalculation, student refresh');
