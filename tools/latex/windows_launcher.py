@@ -2,6 +2,7 @@
 import json
 import subprocess
 import sys
+import webbrowser
 from pathlib import Path
 from urllib.request import urlopen
 
@@ -50,10 +51,11 @@ def status():
 def launch():
     current = status()
     if current:
+        webbrowser.open(URL)
         return  # Existing converter/preview stays untouched.
-    subprocess.Popen([sys.executable, str(ADMIN), '--no-browser'], cwd=ROOT,
+    subprocess.Popen([sys.executable, str(ADMIN)], cwd=ROOT,
                      creationflags=subprocess.CREATE_NEW_CONSOLE)
-    # The iframe polls for a readiness message. No second tab is opened automatically.
+    # The local server opens a browser tab when ready; works even if iframe is blocked.
 
 
 if __name__ == '__main__':

@@ -17,6 +17,37 @@ def exam_slug(title, site):
         slug=stem+'-'+secrets.token_hex(5)
         if not (site/'exams'/slug).exists(): return slug
 
+def cloud_config():
+    text=(SITE/'learning'/'config.js').read_text(encoding='utf-8')
+    u=re.search(r"\burl\s*:\s*['\"](https://[a-z0-9-]+\.supabase\.co)/?['\"]",text)
+    k=re.search(r"\bpublishableKey\s*:\s*['\"](sb_publishable_[A-Za-z0-9_-]+)['\"]",text)
+    if not u or not k: raise ConvertError('Chưa cấu hình Project URL và publishable key trong latex/learning/config.js.')
+    return {'url':u.group(1),'key':k.group(1)}
+
+def cloud_bundle(preview,slug,scoring,ack):
+    doc=json.loads((preview/'exam.json').read_text(encoding='utf-8'))
+    doc['scoring'],info=scoring_info(doc['questions'],scoring)
+    if not info['isTen'] and ack is not True: raise ConvertError('Cần xác nhận tổng điểm khác 10.')
+    if not doc.get('publicAnswers') or any(q['kind'] not in ('mc','tf','short') or 'answer' not in q for q in doc['questions']): raise ConvertError('Kho Learning chỉ nhận đề có đáp án tự chấm, không có tự luận.')
+    if len(doc['questions'])>300 or info['total']<=0: raise ConvertError('Đề cần từ 1 đến 300 câu và tổng điểm lớn hơn 0.')
+    assets={}
+    def collect(v):
+        if isinstance(v,dict):
+            if v.get('type')=='image':
+                name=v['src']
+                if not re.fullmatch(r'assets/[a-f0-9]+\.(svg|png|jpe?g|webp)',name): raise ConvertError('Tên hình không hợp lệ.')
+                if name not in assets:
+                    raw=within(preview,name).read_bytes()
+                    if len(raw)>3000000: raise ConvertError('Ảnh quá lớn: '+name)
+                    assets[name]=base64.b64encode(raw).decode('ascii')
+            for x in v.values(): collect(x)
+        elif isinstance(v,list):
+            for x in v: collect(x)
+    collect(doc)
+    if len(json.dumps(assets).encode())>11900000: raise ConvertError('Tổng ảnh quá lớn cho bản 1.7 (khoảng 9 MB ảnh gốc).')
+    if len(json.dumps(doc,ensure_ascii=False).encode())>2900000: raise ConvertError('Nội dung đề quá lớn.')
+    return {'p_import_key':slug,'p_exam':doc,'p_assets':assets}
+
 def exam_minutes(obj):
     timed=obj.get('timed', False)
     if type(timed) is not bool: raise ConvertError('Chế độ thời gian không hợp lệ.')
@@ -36,6 +67,9 @@ class Handler(BaseHTTPRequestHandler):
         if not self.valid_host(): return self.respond({'error':'Host không hợp lệ'},403)
         path=unquote(urlsplit(self.path).path)
         if path=='/': return self.respond(PAGE.read_text(encoding='utf-8').replace('__TOKEN__',TOKEN),typ='text/html; charset=utf-8')
+        if path=='/api/cloud-config':
+            try: return self.respond(cloud_config())
+            except (OSError,ConvertError) as e: return self.respond({'error':str(e)},400)
         if path=='/api/status': return self.respond({'app':'toan2503-local-latex','engines':{x:bool(shutil.which(x)) for x in ('pdflatex','xelatex','dvisvgm','pdftocairo','pdftoppm')}})
         if path=='/api/local-catalog':
             try:
@@ -88,6 +122,10 @@ class Handler(BaseHTTPRequestHandler):
                 doc['scoring'], info=scoring_info(doc['questions'],obj.get('scoring'))
                 p.write_text(json.dumps(doc,ensure_ascii=False,indent=2),encoding='utf-8')
                 return self.respond(info)
+            if route=='/api/cloud-bundle':
+                slug=getattr(self.server,'preview_slug',None)
+                if not slug or obj.get('slug')!=slug: raise ConvertError('Cần biên dịch lại đề.')
+                return self.respond(cloud_bundle(PREVIEW/'latex'/'exams'/slug,slug,obj.get('scoring'),obj.get('ackNonTen')))
             if route=='/api/publish':
                 slug=getattr(self.server,'preview_slug',None)
                 if not slug or obj.get('slug')!=slug: raise ConvertError('Cần chuyển đổi và xem trước lại.')
