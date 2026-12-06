@@ -55,3 +55,82 @@
 /* v1.10: bright blue design system, semantic green and red retained. */
 :root{--brand:#2563eb;--muted:#64748b;--line:#dce4ee;--green:#15803d}
 header{background:#1d4ed8}.hero,.card,.question,.sidebar,.result{box-shadow:0 2px 12px #1e3a8a08}.button,button{transition:background-color .15s,border-color .15s}.button:not(.secondary):hover,button:not(.secondary):not(:disabled):hover{background:#1d4ed8}.secondary:hover{background:#eff6ff;border-color:#93b4ff}button:focus-visible,a.button:focus-visible,summary:focus-visible{outline:3px solid #93b4ff;outline-offset:3px}.error{color:#991b1b;background:#fef2f2;border-color:#fecaca}.wrong{background:#fef2f2}.feedback{background:#f0fdf4}
+
+/* v1.10.1: responsive exam layout and lossless MathJax overflow. */
+.layout,.layout>*,.question,.options,.option,.feedback,.content,.immini,.immini>*,.tf-statement-inner,.tf-statement .content,.learning-theory{min-width:0;max-width:100%}
+.examtop>*,.qhead>*{min-width:0;overflow-wrap:anywhere}
+/* The text may wrap; a single TeX formula must remain intact. Scroll it,
+   rather than clipping it or shrinking the entire exam. The content box is
+   a fallback for unusually wide MathJax environments or other markup. */
+.content,.learning-theory{overflow-x:auto;overscroll-behavior-x:contain}
+.content mjx-container[jax="CHTML"],.learning-theory mjx-container[jax="CHTML"]{
+  box-sizing:border-box;max-width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;
+  white-space:nowrap;overflow-wrap:normal;word-break:normal;
+  overscroll-behavior-x:contain;padding-block:.15em;
+}
+.content mjx-container[jax="CHTML"]:not([display="true"]),.learning-theory mjx-container[jax="CHTML"]:not([display="true"]){display:inline-block;vertical-align:middle}
+.content mjx-container[jax="CHTML"][display="true"],.learning-theory mjx-container[jax="CHTML"][display="true"]{display:block;text-align:left}
+.content mjx-container[jax="CHTML"]::-webkit-scrollbar,.learning-theory mjx-container[jax="CHTML"]::-webkit-scrollbar{height:5px}
+.content mjx-container[jax="CHTML"]::-webkit-scrollbar-thumb,.learning-theory mjx-container[jax="CHTML"]::-webkit-scrollbar-thumb{background:#a5b9d8;border-radius:6px}
+.math-scroll-note{color:var(--muted);font-size:12px;line-height:1.5;margin:0 0 12px;padding:8px 10px;border-left:3px solid #93b4ff;background:#eef4ff;border-radius:6px}
+@media(max-width:1000px),(pointer:coarse) and (max-width:1150px){
+  main{padding:0 12px;margin-top:15px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+  .layout>div,.layout>.sidebar{width:100%;min-width:0}
+  .layout>.sidebar,.timer-bar+.layout>.sidebar{position:static;grid-row:1;padding:14px;order:0}
+  .sidebar .navgrid{grid-template-columns:repeat(auto-fit,minmax(40px,1fr));gap:6px}
+  .sidebar .navgrid button{min-height:40px}
+  .sidebar>button{min-height:44px}
+  .question,.hero,.card{padding:14px}
+  .immini{grid-template-columns:minmax(0,1fr)}
+  .brand{min-width:0}.back{white-space:normal}header{flex-wrap:wrap;padding-inline:12px}
+}
+@media(max-width:500px){
+  main{padding-inline:8px}.question{padding:11px}.feedback{padding:10px}
+  .option{gap:7px;padding:9px}.tf-table .tf-col{width:44px}
+  .tf-statement{padding:9px 5px}.tf-statement-inner{gap:4px}
+  .short-cells{grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,200px)}
+  .short-cells .short-cell{width:100%;min-width:0}
+}
+/* Local cue remains visible on phones with auto-hidden scrollbars. */
+.content mjx-container.math-scrollable{border-bottom:1px dashed #93b4ff;scrollbar-width:thin;scrollbar-color:#a5b9d8 transparent}
+.content mjx-container.math-scrollable:focus-visible{outline:2px solid #93b4ff;outline-offset:-2px}
+.content:has(>mjx-container.math-scrollable)::after{content:'↔ Vuốt ngang để xem hết công thức';display:block;white-space:normal;font:500 11px/1.45 system-ui,sans-serif;color:#475569;margin-top:4px}
+
+/* v1.10.2: post-submission semantic review, never reveal during the attempt. */
+:root{--review-green:#166534;--review-green-bg:#f0fdf4;--review-green-line:#86c99e;--review-red:#b91c1c;--review-red-bg:#fff1f2;--review-red-line:#e9a0a6}
+.question.review-correct{border:1px solid var(--review-green-line)}
+.question.review-incorrect{border:1px solid var(--review-red-line);box-shadow:inset 3px 0 0 var(--review-red),0 2px 12px #1e3a8a08}
+.question.review-incorrect .qhead strong{color:var(--review-red)}
+.question.review-correct .qhead strong{color:var(--review-green)}
+.feedback.review-correct{background:var(--review-green-bg);border:1px solid var(--review-green-line)}
+.feedback.review-incorrect{background:var(--review-red-bg);border:1px solid var(--review-red-line)}
+.feedback.review-ungraded{background:#f8fafc;border:1px solid var(--line)}
+.review-heading{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.review-correct .review-status{color:var(--review-green)}
+.review-incorrect .review-status{color:var(--review-red)}
+.review-ungraded .review-status{color:var(--muted)}
+.review-answers{display:grid;gap:7px;margin-bottom:12px;min-width:0}
+.review-answer-row,.review-legend{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.review-answer-label{font-size:13px;font-weight:650;color:#334155;margin-right:3px}
+.review-chip{display:inline-block;max-width:100%;overflow-wrap:anywhere;font-size:13px;line-height:1.4;font-weight:650;border:1px solid transparent;border-radius:7px;padding:4px 8px}
+.review-chip-correct{color:var(--review-green);background:#dcfce7;border-color:var(--review-green-line)}
+.review-chip-incorrect{color:var(--review-red);background:#ffe4e6;border-color:var(--review-red-line)}
+.review-chip-neutral{color:#475569;background:#f1f5f9;border-color:#cbd5e1}
+.review-points{font-size:14px}.review-solution-title{font-size:15px;margin:12px 0 6px;color:#334155}
+/* Override blue selected answer styles only for graded answers. */
+.question .option.review-choice-correct,.question .tf-select.review-choice-correct{background:var(--review-green-bg);border-color:var(--review-green-line);color:var(--review-green)}
+.question .option.review-choice-incorrect,.question .tf-select.review-choice-incorrect{background:var(--review-red-bg);border-color:var(--review-red-line);color:var(--review-red)}
+.option.review-choice-correct>strong,.option.review-choice-incorrect>strong{color:inherit}
+.question .review-choice-correct input{border-color:var(--review-green)}
+.question .review-choice-incorrect input{border-color:var(--review-red)}
+.question .review-choice-correct input:checked::before{background:var(--review-green)}
+.question .review-choice-incorrect input:checked::before{background:var(--review-red)}
+.option .review-choice-label{font-size:11px;font-weight:700;align-self:center;flex:0 0 auto;max-width:100%;overflow-wrap:anywhere}
+.tf-select .review-cell-mark{position:absolute;bottom:3px;right:4px;font-size:12px;font-weight:800;line-height:1;pointer-events:none}
+.question .short-answer.review-short-correct .short-cell:not(:placeholder-shown){background:var(--review-green-bg);border-color:var(--review-green-line);color:var(--review-green);-webkit-text-fill-color:var(--review-green)}
+.question .short-answer.review-short-incorrect .short-cell:not(:placeholder-shown){background:var(--review-red-bg);border-color:var(--review-red-line);color:var(--review-red);-webkit-text-fill-color:var(--review-red)}
+.navgrid button.review-nav-correct,.navgrid button.review-nav-correct:hover{background:#dcfce7;border-color:var(--review-green-line);color:var(--review-green)}
+.navgrid button.review-nav-incorrect,.navgrid button.review-nav-incorrect:hover{background:#ffe4e6;border-color:var(--review-red-line);color:var(--review-red)}
+.navgrid button.review-nav-ungraded,.navgrid button.review-nav-ungraded:hover{background:#f1f5f9;border-color:#cbd5e1;color:#475569}
+@media(max-width:600px){.option:has(.review-choice-label){flex-wrap:wrap}.option .review-choice-label{flex-basis:100%;padding-left:28px}.review-chip{font-size:12px;padding:4px 6px}}
