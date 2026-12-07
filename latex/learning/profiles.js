@@ -94,18 +94,7 @@ function showStudentDetail(host,m,back){
   const list=card('Lịch sử bài làm');if(!history.length)list.append(e('p','muted','Học sinh chưa nộp bài nào.'));
   const ordinals=new Map(history.filter(a=>M.grade(a)!==null).map((a,i)=>[a.task_id,i+1]));
   for(const a of history.slice().reverse()){
-   const d=e('details','attempt-detail'),summary=e('summary'),g=M.grade(a);summary.append(add(e('div'),e('strong','',`${ordinals.has(a.task_id)?'Bài '+ordinals.get(a.task_id)+' · ':''}${a.ch1_learn_tasks?.title||'Bài tập'}`),e('small','',new Date(a.submitted_at).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}))),e('span','attempt-score',`${fmt(a.points)}/${fmt(a.max_points)}`));
-   const info=e('div','attempt-body');d.append(summary,info);let busy=false,loaded=false;
-   const load=async()=>{if(busy||loaded)return;busy=true;info.replaceChildren(e('p','muted','Đang tải các câu chưa đúng…'));try{
-    const attempt=await L.attempt(a.task_id,m.id);if(!attempt){info.replaceChildren(e('p','muted','Bài làm không còn tồn tại. Hãy làm mới hồ sơ.'));return}
-    const review=attempt.review||[];if(!review.length){info.replaceChildren(e('p','muted','Bài làm không có dữ liệu chi tiết câu hỏi.'));loaded=true;return}
-    let originals=null,warning='';if(review.some(q=>q.correct===false&&q.answer===undefined)){try{const doc=await ToanDrive.doc('task',a.task_id,'review');originals=new Map((doc.questions||[]).map(q=>[q.id,q]));}catch(ex){warning='Chưa tải được đáp án từ Drive. Vẫn hiển thị câu sai và điểm đã chấm. '+ex.message}}
-    if(!d.isConnected)return;const wrong=wrongQuestions(review,attempt.answers,originals);info.replaceChildren(e('p','muted',`${wrong.length}/${review.length} câu chưa đúng hoàn toàn.`));if(warning)info.append(e('p','learning-note',warning));
-    if(!wrong.length)info.append(e('p','',review.every(q=>q.correct===true)?'Tất cả câu đều đúng.':'Không có câu được đánh dấu sai trong dữ liệu hiện có.'));
-    for(const q of wrong){const r=add(e('div','wrong-detail'),add(e('div','detail-heading'),e('strong','',q.label),e('span','attempt-score',`${fmt(q.got??0)}/${fmt(q.max??0)} điểm`)),e('p','muted',q.topic||'Chưa phân loại'),e('p','','Học sinh: '+q.actual),e('p','correct-answer','Đáp án: '+q.expected));if(q.wrongItems?.length)r.append(e('p','wrong-items','Ý sai hoặc chưa trả lời: '+q.wrongItems.join(', ')));else if(q.correctItems!=null)r.append(e('p','muted',`Đúng ${q.correctItems}/4 ý`));info.append(r)}
-    loaded=!warning;if(warning)info.append(button('Tải lại đáp án',load));
-   }catch(ex){info.replaceChildren(e('p','error',ex.message),button('Thử lại',load))}finally{busy=false}};
-   d.addEventListener('toggle',()=>{if(d.open)load()});list.append(d);
+   const aLink=e('a','attempt-detail attempt-link');aLink.href='exam.html?task='+encodeURIComponent(a.task_id)+'&student='+encodeURIComponent(m.id);aLink.append(add(e('div'),e('strong','',`${ordinals.has(a.task_id)?'Bài '+ordinals.get(a.task_id)+' · ':''}${a.ch1_learn_tasks?.title||'Bài tập'}`),e('small','',new Date(a.submitted_at).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}))),e('span','attempt-score',`${fmt(a.points)}/${fmt(a.max_points)} →`));list.append(aLink);
   }out.append(list);
  }else if(!monthly){out.append(e('p','muted','Dữ liệu tháng sẽ hiển thị khi tải xong.'));}else if(active==='attendance'){
   const att=monthly.att,x=counts(att,m.id),a=card('Chuyên cần tháng '+month.value),[t,tb]=table(['Ngày học','Buổi','Trạng thái']);a.append(e('p','learning-note',`Có mặt ${x.present} · Vắng ${x.absent} · Có phép ${x.excused} buổi`));for(const r of att.slice().sort((a,b)=>a.lesson_date.localeCompare(b.lesson_date)||a.session_no-b.session_no))row(tb,date(r.lesson_date),r.session_no,stateName(r.status));a.append(att.length?t:e('p','muted','Chưa có điểm danh trong tháng.'));out.append(a);

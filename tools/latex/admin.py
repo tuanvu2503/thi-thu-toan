@@ -95,7 +95,7 @@ class Handler(BaseHTTPRequestHandler):
             if route=='/api/convert':
                 title=str(obj.get('title','')).strip()
                 if not title or len(title)>160: raise ConvertError('Nhập tên đề (tối đa 160 ký tự).')
-                slug=exam_slug(title,SITE); minutes=exam_minutes(obj)
+                slug=exam_slug(title,SITE); minutes=None # Kho đề chỉ lưu dữ liệu; đặt giờ lúc giao bài.
                 engine=obj.get('engine','pdflatex')
                 if engine not in ('pdflatex','xelatex'): raise ConvertError('Engine không hợp lệ.')
                 profile=None # Preserve original image bytes and vector output.
@@ -130,11 +130,35 @@ class Handler(BaseHTTPRequestHandler):
                 doc['scoring'], info=scoring_info(doc['questions'],obj.get('scoring'))
                 p.write_text(json.dumps(doc,ensure_ascii=False,indent=2),encoding='utf-8')
                 return self.respond(info)
+            if route=='/api/bank-read':
+                from bank_editor import get_bank
+                _,_,doc=get_bank(cloud_config(),obj.get('accessToken'),obj.get('bank'))
+                return self.respond({'doc':doc})
+            if route=='/api/bank-edit':
+                from bank_editor import edit_bank
+                bid=edit_bank(cloud_config(),obj.get('accessToken'),obj.get('bank'),obj.get('edits'),obj.get('title'))
+                return self.respond({'id':bid})
             if route=='/api/drive-publish':
                 from drive_store import publish as drive_publish
                 slug=getattr(self.server,'preview_slug',None)
                 if not slug or obj.get('slug')!=slug: raise ConvertError('Cần biên dịch lại đề.')
+                mode=obj.get('mode','new'); old=obj.get('bank'); config=cloud_config(); token=obj.get('accessToken')
+                if mode not in ('new','replace','supplement'): raise ConvertError('Chế độ không hợp lệ.')
+                if mode!='new':
+                    from bank_editor import get_bank, same_questions
+                    _,_,old_doc=get_bank(config,token,old)
+                    if mode=='supplement':
+                        new_doc=json.loads((PREVIEW/'latex'/'exams'/slug/'exam.json').read_text(encoding='utf-8'))
+                        new_doc['scoring'],_=scoring_info(new_doc['questions'],obj.get('scoring'))
+                        if not same_questions(old_doc,new_doc): raise ConvertError('Nội dung/đáp án/cách chấm thay đổi. Hãy giữ nguyên đề gốc khi bổ sung lời giải, hoặc chọn thay phiên bản.')
+                        if any(a.get('solution') and not b.get('solution') for a,b in zip(old_doc['questions'],new_doc['questions'])): raise ConvertError('File mới làm mất lời giải đã có; hãy bổ sung đầy đủ vào file TeX.')
+                        if not any(q.get('solution') for q in new_doc['questions']): raise ConvertError('File mới chưa có lời giải.')
                 bid=drive_publish(PREVIEW/'latex'/'exams'/slug,slug,obj.get('scoring'),obj.get('ackNonTen'),cloud_config(),obj.get('accessToken'),WORK/'source.zip')
+                if mode!='new':
+                    from drive_store import rpc
+                    if mode=='supplement':
+                        rpc(config,token,'ch1_bank_supplement',{'p_old':old,'p_new':bid});bid=old
+                    else: rpc(config,token,'ch1_bank_archive',{'p_bank':old})
                 return self.respond({'id':bid})
             if route=='/api/drive-pdf':
                 from drive_store import publish_pdf
