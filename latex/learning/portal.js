@@ -8,7 +8,7 @@ const fmt=x=>x==null?'—':Number(x).toLocaleString('vi-VN',{maximumFractionDigi
 const day=s=>s?String(s).slice(0,10).split('-').reverse().join('/'):'—';
 const dateTime=s=>new Date(s).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'});
 let member,week=M.monday(),tasks=[],theory=[],attempts=[],members=[];
-let teacherTab='', teacherShell=null, studentTab=typeof location!=='undefined'&&new URLSearchParams(location.search).get('view')==='profile'?'profile':'';
+let teacherTab='roster', teacherShell=null, studentTab=typeof location!=='undefined'&&new URLSearchParams(location.search).get('view')==='profile'?'profile':'';
 let bankRefresh=null, bankSelected=null, activateWork=null, refreshDeletedTask=null;
 let lastBankFocus=0;
 // Only windows explicitly opened by this authenticated teacher page can ask for a token.
@@ -36,14 +36,14 @@ window.addEventListener('message',async e=>{
 });
 window.addEventListener('focus',()=>{if(member?.is_teacher&&teacherTab==='work'&&bankRefresh&&!deletingTask&&(uploadWindow||Date.now()-lastBankFocus>60000)){lastBankFocus=Date.now();bankRefresh(true)}else if(member&&!member.is_teacher)refreshStudentOnFocus()});
 function makeTeacherShell(){
- const shell=el('div','teacher-shell'), top=el('div'), tabs=el('div','teacher-tabs workspace-tiles'), theoryPanel=el('section','teacher-panel'), workPanel=el('section','teacher-panel');
+ const shell=el('div','teacher-shell studio-shell'), top=el('div','studio-top'), tabs=el('div','teacher-tabs workspace-tiles studio-nav'), theoryPanel=el('section','teacher-panel'), workPanel=el('section','teacher-panel');
  tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Quản lý học tập');
  const rosterPanel=el('section','teacher-panel');
- const entries=[['roster','Hồ sơ học sinh',rosterPanel],['theory','Lý thuyết',theoryPanel],['work','Bài tập',workPanel]];
+ const entries=[['roster','Lớp học',rosterPanel],['theory','Lý thuyết',theoryPanel],['work','Bài tập',workPanel]];
  const buttons=entries.map(([key,title,panel])=>{const b=btn(title,()=>activate(key),'teacher-tab');b.id='teacher-tab-'+key;b.setAttribute('role','tab');b.setAttribute('aria-controls','teacher-panel-'+key);panel.id='teacher-panel-'+key;panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',b.id);tabs.append(b);return b});
- function activate(key){teacherTab=key;const wn=top.querySelector('.learning-week');if(wn)wn.hidden=key!=='theory'&&key!=='work';entries.forEach(([k,_,panel],i)=>{const active=k===key;panel.hidden=!active;buttons[i].setAttribute('aria-selected',String(active));buttons[i].tabIndex=0});if(key==='work')activateWork?.();if(key==='roster'&&!rosterPanel.hasChildNodes())ToanProfiles.teacher(rosterPanel,()=>members,async()=>{await load();render()});}
+ function activate(key){if(teacherTab==='roster'&&key!=='roster'&&rosterPanel.studioCanLeave&&!rosterPanel.studioCanLeave())return;teacherTab=key;const wn=top.querySelector('.learning-week');if(wn)wn.hidden=key!=='theory'&&key!=='work';entries.forEach(([k,_,panel],i)=>{const active=k===key;panel.hidden=!active;buttons[i].setAttribute('aria-selected',String(active));buttons[i].tabIndex=0});if(key==='work')activateWork?.();if(key==='theory'||key==='work')typeset();if(key==='roster'&&!rosterPanel.hasChildNodes())ToanClassroom.mount(rosterPanel,()=>members,async()=>{await load();render()});}
  tabs.addEventListener('keydown',e=>{let i=entries.findIndex(([k])=>k===teacherTab);if(e.key==='ArrowLeft')i=(i+entries.length-1)%entries.length;else if(e.key==='ArrowRight')i=(i+1)%entries.length;else if(e.key==='Home')i=0;else if(e.key==='End')i=entries.length-1;else return;e.preventDefault();activate(entries[i][0]);buttons[i].focus()});
- const upload=makeUploadCard(), workContent=el('div');workPanel.append(upload,workContent);shell.append(top,tabs,rosterPanel,theoryPanel,workPanel);activate(teacherTab);
+ const upload=makeUploadCard(), workContent=el('div');workPanel.append(upload,workContent);const sidebar=add(el('aside','studio-sidebar'),add(el('div','studio-logo'),el('span','studio-mark','∑'),add(el('div'),el('strong','','Math Studio'),el('small','muted','Không gian giáo viên'))),el('p','studio-kicker','QUẢN LÝ GIẢNG DẠY'),tabs);const main=add(el('div','studio-main'),top,rosterPanel,theoryPanel,workPanel);shell.append(sidebar,main);
  return {shell,top,rosterPanel,theoryPanel,workContent,activate};
 }
 function makeUploadCard(){
@@ -54,7 +54,7 @@ function makeUploadCard(){
  card.append(add(el('div','teacher-actions'),open,start),status,el('p','muted','Nếu Python chưa chạy, khởi động công cụ Windows hoặc chạy MO-CONG-DANG-DE.bat trước. Sau đó mở cổng từ trang này để dùng phiên giáo viên hiện tại. Đăng xong, quay lại làm mới kho đề.'));return card;
 }
 function error(e){const msg=el('p','error',e?.message||String(e));root.prepend(msg)}
-async function signout(){signingOut=true;try{if(uploadWindow&&!uploadWindow.closed)uploadWindow.close();uploadWindow=null;await L.ok(L.client().auth.signOut());location.reload()}catch(e){signingOut=false;error(e)}}
+async function signout(){if(member?.is_teacher&&teacherTab==='roster'&&teacherShell?.rosterPanel.studioCanLeave&&!teacherShell.rosterPanel.studioCanLeave())return;signingOut=true;try{if(uploadWindow&&!uploadWindow.closed)uploadWindow.close();uploadWindow=null;await L.ok(L.client().auth.signOut());location.reload()}catch(e){signingOut=false;error(e)}}
 let mathReady;
 function typeset(){
  if(!mathReady){mathReady=new Promise((resolve,reject)=>{
@@ -163,7 +163,7 @@ ms.onchange=refresh;ic.append(add(el('div','learning-form'),ml),out);insight.app
 activateWork=()=>{if(workStarted||!af.isConnected)return;workStarted=true;lastBankFocus=Date.now();refreshCatalog();refresh()};
 refreshDeletedTask=id=>{removedIds.add(id);renderAssignments();if(insightRows&&insightStudent===ms.value){insightRows=insightRows.filter(a=>a.task_id!==id);showInsight(insightRows)}};
 }
-function render(){activateWork=null;refreshDeletedTask=null;bankRefresh=null;if(member.is_teacher){if(!teacherShell||!root.contains(teacherShell.shell)){teacherShell=makeTeacherShell();root.replaceChildren(teacherShell.shell)}teacherShell.top.replaceChildren(heading(),weekNav());teacher();teacherShell.rosterPanel.replaceChildren();teacherShell.activate(teacherTab)}else{teacherShell=null;root.replaceChildren(heading(),weekNav());student()}typeset()}
+function render(){activateWork=null;refreshDeletedTask=null;bankRefresh=null;if(member.is_teacher){if(!teacherShell||!root.contains(teacherShell.shell)){teacherShell=makeTeacherShell();root.replaceChildren(teacherShell.shell)}teacherShell.top.replaceChildren(heading(),weekNav());teacher();teacherShell.rosterPanel.replaceChildren();teacherShell.activate(teacherTab)}else{teacherShell=null;root.replaceChildren(heading(),weekNav());student()}if(!member.is_teacher||teacherTab!=='roster')typeset()}
 async function init(){try{const started=performance.now();member=await L.profile();console.info('[Toan2503] authentication ms',Math.round(performance.now()-started));if(!member){login();return}await load();render()}catch(e){login(e.message)}}
 console.info('[Toan2503] startup scripts ready ms',Math.round(performance.now()));
 init();

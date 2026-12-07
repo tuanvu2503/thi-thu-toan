@@ -13,6 +13,10 @@ begin
  delete from public.ch1_learn_attempts;
  delete from public.ch1_learn_tasks; -- answer keys cascade
  delete from public.ch1_learn_theory;
+ -- v1.11 classroom sessions/rates reset only after the same explicit confirmation.
+ delete from public.ch1_class_sessions;
+ delete from public.ch1_class_rates;
+ delete from public.ch1_classrooms;
  delete from public.ch1_learn_members where not is_teacher;
  if delete_auth_students then delete from auth.users where id in (select id from old_student_ids);end if;
  raise notice 'Removed Learning access for % students; bank, Drive and teacher accounts retained',n;
