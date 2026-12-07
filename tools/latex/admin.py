@@ -105,7 +105,7 @@ class Handler(BaseHTTPRequestHandler):
                 with tempfile.TemporaryDirectory(dir=WORK,prefix='upload-') as d:
                     source,matched,unused=prepare_upload(obj,Path(d))
                     view=PREVIEW/'latex'; view.mkdir(parents=True)
-                    for f in ('index.html','style.css','scoring.js','runtime.js','app.js'): shutil.copy2(SITE/f,view/f)
+                    for f in ('index.html','style.css','scoring.js','runtime.js','multicols.js','app.js'): shutil.copy2(SITE/f,view/f)
                     out=view/'exams'/slug; counts,images=convert(source,out,title,minutes,engine,True,image_profile=None,image_report=None)
                     # Keep original input files for later editing, outside public preview.
                     with zipfile.ZipFile(WORK/'source.zip','w',compression=zipfile.ZIP_DEFLATED) as z:

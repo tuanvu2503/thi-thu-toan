@@ -168,6 +168,33 @@ def label_itemchoice(s):
         parts.append(token)
     parts.append(s[pos:]); return ''.join(parts)
 
+# Preserve math while recognizing explicit column breaks in rendered text.
+_MATH_PARTS = re.compile(r'(\$\$.*?\$\$|(?<!\\)\$(?:\\.|[^$])*?\$|\\\[.*?\\\]|\\\(.*?\\\)|\\begin\{align\*?\}.*?\\end\{align\*?\})', re.S)
+
+def multicols_nodes(nodes, count):
+    """Two columns with explicit breaks or two visual blocks (with captions).
+    Other layouts fall back to reading order, never discard question content.
+    Keep the existing row/left/right schema so Drive and editors still work.
+    """
+    groups=[[]]
+    for n in nodes:
+        if n['type']!='text': groups[-1].append(n); continue
+        pieces=['']
+        for i,part in enumerate(_MATH_PARTS.split(n['text'])):
+            bits=[part] if i%2 else re.split(r'\\columnbreak\b(?:\s*\[[^\]]*\])?',part)
+            pieces[-1]+=bits[0]; pieces.extend(bits[1:])
+        for j,piece in enumerate(pieces):
+            if j: groups.append([])
+            if piece.strip(): groups[-1].append({'type':'text','text':piece})
+    if count==2 and len(groups)==2 and all(groups):
+        return [{'type':'row','layout':'multicols','left':groups[0],'right':groups[1]}]
+    if count==2 and len(groups)==1:
+        g=groups[0]; visual=[i for i,n in enumerate(g) if n['type'] in ('image','row')]
+        if len(visual)==2:
+            cut=visual[1]
+            return [{'type':'row','layout':'multicols','left':g[:cut],'right':g[cut:]}]
+    return [n for g in groups for n in g]
+
 class Renderer:
     def __init__(self,root,out,engine,preamble,image_profile=None,image_report=None):
         self.root=root; self.out=out; self.engine=engine; self.preamble=preamble; self.assets=out/'assets'; self.assets.mkdir(); self.warnings=[]; self.cache={}; self.image_profile=image_profile; self.image_report=image_report; self.image_cache={}
@@ -181,7 +208,17 @@ class Renderer:
         try:
             p=subprocess.run(args,cwd=cwd,capture_output=True,timeout=90,encoding='utf-8',errors='replace')
         except (OSError,subprocess.TimeoutExpired) as e: raise ConvertError(f'Không chạy được {args[0]}: {e}') from e
-        if p.returncode: raise ConvertError(f'{args[0]} lỗi:\n'+(p.stdout+'\n'+p.stderr)[-2600:])
+        if p.returncode:
+            output=p.stdout+'\n'+p.stderr
+            # TeX often emits thousands of lines while loading packages. Show
+            # the actual error first, even when font/cleanup output follows it.
+            lines=output.splitlines()
+            errors=[i for i,line in enumerate(lines) if line.startswith('!')]
+            if errors:
+                i=errors[0]; detail='\n'.join(lines[i:i+14])
+                output=detail+'\n\n--- Cuối nhật ký ---\n'+output[-2600:]
+            else: output=output[-2600:]
+            raise ConvertError(f'{args[0]} lỗi:\n'+output)
     def tikz(self,code):
         key=hashlib.sha256((self.engine+self.preamble+code).encode()).hexdigest()[:20]
         if key in self.cache: return self.cache[key]
@@ -227,11 +264,28 @@ class Renderer:
         s=label_itemchoice(s)
         s=re.sub(r'\{\\centering\s*(?=\\begin\{(?:tblr|tabular)\})','',s)
         s=re.sub(r'(\\end\{(?:tblr|tabular)\})\s*\\par\s*\}',r'\1',s)
-        nodes=[]; pos=0; pattern=r'\\begin\{(?:tikzpicture|tblr|tabular)\}|\\includegraphics\*?\b|\\immini\b'
+        nodes=[]; pos=0; pattern=r'\\begin\s*\{multicols\*?\}|\\begin\{(?:tikzpicture|tblr|tabular)\}|\\includegraphics\*?\b|\\immini\b'
         for_loop=0
         while (m:=re.search(pattern,s[pos:])):
             a=pos+m.start(); e=pos+m.end(); self.text(nodes,s[pos:a]); token=m.group()
-            if token.startswith(r'\begin'):
+            if re.fullmatch(r'\\begin\s*\{multicols\*?\}',token):
+                count,e=group(s,e)
+                if not re.fullmatch(r'\s*\d+\s*',count): raise ConvertError('Số cột multicols phải là số nguyên.')
+                # Optional multicols heading is real content, not spacing.
+                heading=''; start=e
+                while start<len(s) and s[start].isspace(): start+=1
+                if start<len(s) and s[start]=='[':
+                    heading,start=group(s,start,'[',']')
+                    start=optional(s,start) # optional minimum-space argument
+                depth=1
+                for marker in re.finditer(r'\\(begin|end)\s*\{multicols\*?\}',s[start:]):
+                    depth+=1 if marker.group(1)=='begin' else -1
+                    if depth==0:
+                        end=start+marker.start(); pos=start+marker.end(); break
+                else: raise ConvertError('Thiếu \\end{multicols}.')
+                if heading: nodes.extend(self.nodes(heading))
+                nodes.extend(multicols_nodes(self.nodes(s[start:end]),int(count)))
+            elif token.startswith(r'\begin'):
                 env=token.split('{')[1][:-1]; closing=r'\end{'+env+'}'
                 end=s.find(closing,e)
                 if end<0: raise ConvertError('Thiếu '+closing+'.')
@@ -261,6 +315,7 @@ class Renderer:
             if i%2: chunks[i]=math_macros(t); continue
             t=re.sub(r'\\(?:begin|end)\{(?:center|flushleft|flushright|enumerate|itemize|itemchoice)\}(?:\[[^\]]*\])?', '\n',t)
             t=re.sub(r'\\item(?:ch)?\b','\n• ',t)
+            t=re.sub(r'\\(?:vspace|hspace)\*?\s*\{[^{}]*\}', ' ',t)
             t=re.sub(r'\\(?:noindent|centering|hfill|smallskip|medskip|bigskip|par)\b',' ',t)
             t=re.sub(r'\\(?:textbf|textit|emph)\{([^{}]*)\}',r'\1',t)
             t=re.sub(r'\\\\(?:\[[^\]]*\])?', '\n',t)
@@ -278,7 +333,15 @@ def convert(src,out,title,minutes=45,engine='pdflatex',public_answers=False,prea
         pre=DEFAULT
         # Explicit extra preamble for custom TikZ packages/macros. A full document's arbitrary preamble is not auto-executed.
         extra=Path(preamble_path) if preamble_path else root/'tikz-preamble.tex'
-        if extra.is_file(): pre+='\n'+extra.read_text(encoding='utf-8-sig')
+        extra_text=extra.read_text(encoding='utf-8-sig') if extra.is_file() else ''
+        # Only allow explicitly supported packages from the teacher's source;
+        # do not execute the original document's arbitrary preamble.
+        def declares_fontawesome(text):
+            return any('fontawesome5' in [name.strip() for name in m.group(1).split(',')]
+                       for m in re.finditer(r'\\(?:usepackage|RequirePackage)\s*(?:\[[^\]]*\]\s*)?\{([^{}]+)\}',text))
+        if declares_fontawesome(source.split(r'\begin{document}',1)[0]) and not declares_fontawesome(uncomment(extra_text)):
+            pre+='\n'+r'\usepackage{fontawesome5}'
+        if extra_text: pre+='\n'+extra_text
         out.mkdir(parents=True)
         try:
             r=Renderer(root,out,engine,pre,image_profile,image_report); rendered=[]

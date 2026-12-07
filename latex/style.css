@@ -143,3 +143,10 @@ header{background:#176f75}.hero,.card,.question,.sidebar,.result{box-shadow:0 2p
   main:has(>.layout){max-width:1600px;padding-inline:clamp(18px,2vw,36px)}
   main:has(>.layout)>.layout{grid-template-columns:minmax(0,1fr) clamp(220px,20vw,270px);gap:clamp(16px,1.5vw,24px)}
 }
+
+/* Multicols: equal columns, based on available content width rather than page width. */
+.immini.multicols{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));align-items:start;gap:clamp(12px,2vw,24px);margin:10px 0}
+.multicols>.content{min-width:0;max-width:100%}
+.multicols>.content:has(>img){text-align:center}
+.multicols>.content>img{max-width:100%;height:auto}
+@media(max-width:760px){.immini.multicols{grid-template-columns:minmax(0,1fr)}}
