@@ -29,3 +29,16 @@ dialog.profile-card,dialog.card{max-width:min(440px,92vw);color:#182c39;border:1
 .homework-check{display:flex!important;align-items:center;gap:10px;padding:10px 12px;border:1px solid #dce7e9;border-radius:10px;background:#f6f9f9;font-weight:600}.homework-check input[type=checkbox]{width:20px!important;height:20px!important;min-width:20px;margin:0;accent-color:#176f75}.attempt-link{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px;text-decoration:none;color:inherit}.attempt-link small{display:block;color:#647883}.attempt-link:hover{background:#e9f3f2}.attempt-detail>.homework-check{margin:10px}.attempt-detail .learning-row{margin:8px 12px}.attempt-detail>button{margin:10px}.attempt-detail .content{overflow-wrap:anywhere;min-width:0}.attempt-detail img{max-width:100%;height:auto}.attempt-detail summary{gap:10px}.attempt-detail textarea{width:100%;min-height:90px}
 
 .bank-searchbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.bank-search{flex:1;min-width:160px;padding:12px;border:1px solid #dce7e9;border-radius:9px;font:inherit;background:#fff;color:#182c39}.bank-searchbar button{flex:none}
+/* v1.13 teacher permissions */
+.assistant-admin-block{margin:1rem 0;padding-top:1rem;border-top:1px solid #dce7e9}
+.assistant-admin-block>.card{margin:.75rem 0}
+.assistant-classes{min-width:0;border:1px solid #dce7e9;border-radius:10px;padding:.75rem;display:flex;flex-wrap:wrap;gap:.6rem 1.25rem}
+.assistant-classes legend{font-weight:600;color:#176f75;padding:0 .3rem}
+.assistant-classes .assistant-class-option{display:flex;align-items:center;gap:.45rem;margin:0;cursor:pointer}
+.assistant-classes input[type=checkbox]{width:1.1rem;height:1.1rem;min-width:1.1rem;margin:0;accent-color:#176f75}
+.assistant-danger{color:#b91c1c!important}
+.assistant-admin-block details{margin-top:1rem}
+.assistant-admin-block summary{cursor:pointer;color:#176f75}
+
+/* v1.13.2: homework filters independent of the assignment week. */
+.homework-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:10px 0}.homework-filters button[aria-pressed="true"]{background:#176f75;color:#fff;border-color:#176f75}.homework-filters label{display:grid;gap:4px;min-width:140px}.homework-filters input[type="search"]{flex:1;min-width:140px;max-width:100%}.homework-filters button{min-height:40px}@media(max-width:560px){.homework-filters button{flex:1 1 40%}.homework-filters label,.homework-filters input[type="search"]{flex:1 1 100%}}
