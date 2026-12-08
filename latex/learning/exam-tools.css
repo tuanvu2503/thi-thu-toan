@@ -3,3 +3,8 @@
 @media(max-width:650px) and (orientation:portrait){.ms-scratch-split{top:auto!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;height:var(--ms-scratch-share,48%)!important;border-width:1px 0 0}.ms-split #app{width:100%;bottom:var(--ms-scratch-share,48%);padding-bottom:65px!important}.ms-split .ms-tool-dock{left:50%;bottom:calc(var(--ms-scratch-share,48%) + 4px);max-width:calc(100% - 12px)}.ms-window .ms-tool-button{min-height:30px;padding:5px 7px;font-size:11px}.ms-scratch-tools,.ms-scratch-modes,.ms-pages{gap:3px;padding:4px 5px}.ms-tool-select{min-height:30px;padding:3px;font-size:11px}.ms-scratch-split .ms-window-head{min-height:34px}.ms-scratch-split .ms-save-status{font-size:9px}}
 @media(max-height:530px){.ms-window-head{min-height:34px}.ms-scratch-modes,.ms-scratch-tools,.ms-pages{padding:3px 5px;gap:3px}.ms-window .ms-tool-button,.ms-tool-select{min-height:28px;padding:4px 6px}.ms-save-status{padding-block:2px}}
 .ms-tool-clock{font-size:11px;font-variant-numeric:tabular-nums;font-weight:700;color:#176f75;white-space:nowrap}.ms-split .ms-tool-dock{flex-wrap:wrap}.ms-split .ms-tool-dock button{padding:8px;font-size:12px}
+
+/* Keep tool text readable even when the global exam button hover rule applies. */
+.ms-window button.ms-tool-button:not(:disabled):hover{background:#e0f0ed;color:#176f75}
+.ms-window button.ms-tool-button[aria-pressed=true]:not(:disabled):hover{background:#125d62;color:#fff}
+.ms-window button.ms-clear-page,.ms-window button.ms-clear-page:not(:disabled):hover,.ms-window button.ms-clear-page:active{background:#176f75;color:#fff;border-color:#176f75}

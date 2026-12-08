@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const read=n=>fs.readFileSync(path.join(__dirname,'../latex/learning',n),'utf8');
+const html=read('exam.html'),exam=read('exam-v1.14.3.js'),tools=read('exam-tools-v1.14.3.js');
+assert.ok(html.includes('src="exam-v1.14.3.js"'));
+assert.ok(html.includes('href="exam-tools-v1.14.3.css"'));
+assert.ok(exam.includes("script.src='exam-tools-v1.14.3.js'"));
+assert.equal(exam,read('exam.js'));assert.equal(tools,read('exam-tools.js'));
+assert.equal(read('exam-tools-v1.14.3.css'),read('exam-tools.css'));
+assert.ok(!/\bconfirm\s*\(/.test(tools));
+assert.ok(exam.includes("confirm('Nộp bài?"));
+assert.ok(/enabled:\s*false/.test(read('calculator-config.js')));
+console.log('PASS release: new physical asset names, matching canonical files, no scratch confirmation, submit confirmation retained, B disabled');
