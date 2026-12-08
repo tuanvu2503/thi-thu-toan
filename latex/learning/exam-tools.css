@@ -19,3 +19,16 @@
 .ms-calc-compact .ms-resize{background:#ffffffdc;border:1px solid #bcd4d4;border-radius:7px;width:22px;height:22px;right:-1px;bottom:-1px;font-size:13px}
 .ms-paper,.ms-paper-board{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
 .ms-paper{cursor:crosshair}
+
+/* v1.15.5: transparent drag regions on the B calculator's non-key surfaces.
+   First key starts at 210/697; the upper zone ends at 28% of frame height. */
+.ms-calc-frame-box{position:relative;flex:1;min-width:0;min-height:0;display:flex}
+.ms-calc-frame-box .ms-calc-frame{width:100%;height:100%;flex:1}
+.ms-calc-body-drag{position:absolute;z-index:1;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:transparent}
+.ms-calc-body-drag-top{inset:0 0 auto;height:28%}
+.ms-calc-body-drag-left{left:0;top:28%;bottom:0;width:4%}
+.ms-calc-body-drag-right{right:0;top:28%;bottom:0;width:4%}
+.ms-moving .ms-calc-body-drag{cursor:grabbing}
+/* Prevent iPad long-press selection while scratchpad is open, without blocking answers. */
+body.ms-ink-open,body.ms-ink-open #app,body.ms-ink-open #app *,body.ms-ink-open .ms-window,body.ms-ink-open .ms-window *,body.ms-ink-open .ms-tool-dock,body.ms-ink-open .ms-tool-dock *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.ms-ink-open input,body.ms-ink-open textarea,body.ms-ink-open [contenteditable]:not([contenteditable="false"]),body.ms-ink-open [contenteditable]:not([contenteditable="false"]) *{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}
