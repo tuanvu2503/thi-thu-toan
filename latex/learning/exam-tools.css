@@ -8,3 +8,14 @@
 .ms-window button.ms-tool-button:not(:disabled):hover{background:#e0f0ed;color:#176f75}
 .ms-window button.ms-tool-button[aria-pressed=true]:not(:disabled):hover{background:#125d62;color:#fff}
 .ms-window button.ms-clear-page,.ms-window button.ms-clear-page:not(:disabled):hover,.ms-window button.ms-clear-page:active{background:#176f75;color:#fff;border-color:#176f75}
+
+/* v1.15.4: compact calculator with minimal floating controls. */
+.ms-calc.ms-calc-compact{background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible}
+.ms-calc-compact .ms-window-head{min-height:38px;padding:2px 3px;gap:3px;background:transparent;justify-content:flex-end;align-items:center}
+.ms-calc-compact .ms-drag{font-size:0;flex:1;justify-content:center;color:#176f75;min-width:28px;align-self:stretch}
+.ms-calc-compact .ms-drag::before{content:'⠿';font-size:24px;background:#fff;border:1px solid #bcd4d4;border-radius:8px;line-height:30px;padding:0 8px;box-shadow:0 2px 6px #0002}
+.ms-calc-compact .ms-tool-button{min-width:30px;min-height:32px;padding:4px 7px;box-shadow:0 2px 6px #0002}
+.ms-calc-compact .ms-calc-frame{background:transparent;border:0;min-height:0}
+.ms-calc-compact .ms-resize{background:#ffffffdc;border:1px solid #bcd4d4;border-radius:7px;width:22px;height:22px;right:-1px;bottom:-1px;font-size:13px}
+.ms-paper,.ms-paper-board{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+.ms-paper{cursor:crosshair}
