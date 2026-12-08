@@ -1,0 +1,5 @@
+Source: https://github.com/ahilgalib/inknote
+Commit: 203f743be88dff3ddc00779611c11064e016108f
+Module: public/js/ink.js
+SHA256: 2d102ac98937ddc8bed30509eb4099bba17425385024c294de19896f5974cf82
+License: MIT (see inknote-LICENSE.txt)
