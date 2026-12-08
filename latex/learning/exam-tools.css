@@ -20,7 +20,7 @@
 .ms-paper,.ms-paper-board{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
 .ms-paper{cursor:crosshair}
 
-/* v1.15.7: transparent drag regions on the B calculator's non-key surfaces.
+/* v1.15.8: transparent drag regions on the B calculator's non-key surfaces.
    First key starts at 210/697; the upper zone ends at 28% of frame height. */
 .ms-calc-frame-box{position:relative;flex:1;min-width:0;min-height:0;display:flex}
 .ms-calc-frame-box .ms-calc-frame{width:100%;height:100%;flex:1}
@@ -33,7 +33,7 @@
 body.ms-ink-open,body.ms-ink-open #app,body.ms-ink-open #app *,body.ms-ink-open .ms-window,body.ms-ink-open .ms-window *,body.ms-ink-open .ms-tool-dock,body.ms-ink-open .ms-tool-dock *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body.ms-ink-open input,body.ms-ink-open textarea,body.ms-ink-open [contenteditable]:not([contenteditable="false"]),body.ms-ink-open [contenteditable]:not([contenteditable="false"]) *{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}
 
-/* v1.15.7: B has no toolbar; its close button floats over the top-right rim.
+/* v1.15.8: B has no toolbar; its close button floats over the top-right rim.
    Keep the body drag hit areas and accessible bottom-right resize grip. */
 .ms-calc-compact .ms-window-head{position:absolute;inset:0 0 auto auto;min-height:0;padding:0;background:transparent;z-index:3;pointer-events:none}
 .ms-calc-compact .ms-window-head .ms-drag,.ms-calc-compact .ms-window-head .ms-head-actions,.ms-calc-compact .ms-window-head .ms-tool-clock{display:none!important}
@@ -44,3 +44,7 @@ body.ms-ink-open input,body.ms-ink-open textarea,body.ms-ink-open [contenteditab
 /* Independent live ink overlay: existing page is never redrawn during pen moves. */
 .ms-paper-stack{position:relative;flex:none;line-height:0;touch-action:none;user-select:none;-webkit-user-select:none}
 .ms-ink-live{position:absolute;inset:0;display:block;pointer-events:none;background:transparent;touch-action:none;max-width:none;max-height:none}
+
+/* v1.15.8: isolate canvas painting; prevent browser touch gestures on paper. */
+.ms-paper-stack{contain:layout paint;touch-action:none;-webkit-touch-callout:none}
+.ms-ink-live{will-change:transform;transform:translateZ(0)}
