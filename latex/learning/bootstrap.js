@@ -1,0 +1,11 @@
+/* Authenticate before downloading dashboard modules; no credentials in app storage. */
+(function(){'use strict';
+const form=document.getElementById('initial-login'),status=form.querySelector('[role=status]'),submit=form.querySelector('button'),email=form.querySelector('input[type=text]'),pw=form.querySelector('input[type=password]');
+const scripts=['drive-config.js?v=1.8','drive.js?v=1.13.4','../scoring.js?v=1.4','model.js?v=1.13.2','catalog.js?v=1.6.1','xlsx-import.js?v=1.9','profiles.js?v=1.13.4','classroom.js?v=1.12','../multicols.js?v=1.13.3.2','bank.js?v=1.13.3.2','teachers.js?v=1.13.3'];
+function load(src){return new Promise((resolve,reject)=>{const s=document.createElement('script');s.async=false;s.src=src;s.onload=resolve;s.onerror=()=>reject(Error('Không tải được '+src.split('?')[0]+'. Tải lại trang để thử.'));document.head.append(s)})}
+let loading=false;
+async function dashboard(){if(loading)return;loading=true;submit.disabled=true;status.className='muted';status.textContent='Đã kết nối. Đang mở không gian học tập…';try{await Promise.all(scripts.map(load));if(!window.CH1LearningModel||!window.ToanProfiles||!window.ToanClassroom||!window.ToanTeachers||!window.ToanBank||!window.ToanDrive)throw Error('Không tải đủ các chức năng. Vui lòng tải lại trang.');await load('portal.js?v=1.13.4')}catch(e){status.className='error';status.textContent=e.message;const b=document.createElement('button');b.type='button';b.textContent='Tải lại trang';b.onclick=()=>location.reload();form.append(b)}}
+function ready(message=''){form.dataset.ready='1';submit.disabled=false;status.className=message?'error':'muted';status.textContent=message;}
+form.onsubmit=async e=>{e.preventDefault();if(submit.disabled||loading)return;submit.disabled=true;status.className='muted';status.textContent='Đang đăng nhập…';try{await CH1Learn.ok(CH1Learn.client().auth.signInWithPassword({email:await ToanIdentity.emailFor(email.value),password:pw.value}));pw.value='';await dashboard()}catch(e){ready(e.message)}};
+(async()=>{try{const {data:{session},error}=await CH1Learn.client().auth.getSession();if(error)throw error;form.dataset.ready='1';if(session)await dashboard();else ready()}catch(e){ready(e.message)}})();
+})();

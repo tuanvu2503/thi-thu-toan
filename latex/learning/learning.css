@@ -42,3 +42,11 @@ dialog.profile-card,dialog.card{max-width:min(440px,92vw);color:#182c39;border:1
 
 /* v1.13.2: homework filters independent of the assignment week. */
 .homework-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:10px 0}.homework-filters button[aria-pressed="true"]{background:#176f75;color:#fff;border-color:#176f75}.homework-filters label{display:grid;gap:4px;min-width:140px}.homework-filters input[type="search"]{flex:1;min-width:140px;max-width:100%}.homework-filters button{min-height:40px}@media(max-width:560px){.homework-filters button{flex:1 1 40%}.homework-filters label,.homework-filters input[type="search"]{flex:1 1 100%}}
+
+/* v1.13.4 class score filters and eager image preparation */
+.class-score-details summary{cursor:pointer;color:#176f75;font-weight:600}
+.class-score-details .learning-row{gap:.65rem;padding:.45rem 0;flex-wrap:wrap}
+.class-score-details .button{padding:.35rem .65rem;font-size:.85rem}
+.exam-preload{max-width:660px;margin:2rem auto}
+.exam-preload progress{width:100%;height:14px;accent-color:#176f75}
+.learning-form[hidden]{display:none!important}

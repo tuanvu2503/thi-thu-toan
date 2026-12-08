@@ -1,0 +1,7 @@
+/* Only question stems/options are prefetched before a new attempt. */
+(function(root){'use strict';
+const valid=s=>/^assets\/[a-f0-9]+\.(svg|png|jpe?g|webp)$/.test(s||'');
+function paths(questions,review=false){const set=new Set();function visit(nodes){for(const n of nodes||[]){if(n.type==='image'&&valid(n.src))set.add(n.src);else if(n.type==='row'){visit(n.left);visit(n.right)}}}for(const q of questions||[]){visit(q.stem);for(const o of q.options||[])visit(o);if(review)visit(q.solution)}return [...set]}
+function create(resolveURL,decode){const cache=new Map();function get(path){if(!valid(path))return Promise.reject(Error('Đường dẫn hình không hợp lệ'));if(!cache.has(path)){const promise=Promise.resolve().then(()=>resolveURL(path)).then(async url=>{if(!url)throw Error('Thiếu hình');await decode(url);return url});cache.set(path,promise);promise.catch(()=>{if(cache.get(path)===promise)cache.delete(path)})}return cache.get(path)}async function all(list,progress=()=>{}){const unique=[...new Set(list)],failed=[];let done=0,success=0;progress({done,success,total:unique.length,failed:0});await Promise.all(unique.map(async path=>{try{await get(path);success++}catch(e){failed.push(path)}finally{done++;progress({done,success,total:unique.length,failed:failed.length})}}));return failed}return {get,all}}
+const api={valid,paths,create};if(typeof module==='object'&&module.exports)module.exports=api;else root.ToanExamImages=api;
+})(globalThis);

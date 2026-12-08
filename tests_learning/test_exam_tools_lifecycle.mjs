@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const s=fs.readFileSync(new URL('../latex/learning/exam.js',import.meta.url),'utf8');
+const code=s.slice(s.indexOf('let toolDock=null'),s.indexOf('function renderExam()'));
+let mounted=0,opened=0,disposed=0,scripts=[];
+const node=()=>({children:[],append(...n){this.children.push(...n)},setAttribute(){},remove(){this.removed=true},classList:{add(){},remove(){}}});const body=node(),head=node();head.append=n=>scripts.push(n);
+const c=vm.createContext({document:{body,head,createElement:node},el:node,button:(txt,fn)=>({txt,fn}),state:{submitted:false,end:100,answers:{q:1}},member:{id:'s'},id:'t',root:node(),teacherView:false,exam:{},CH1Runtime:{timed:()=>false},console});vm.runInContext(code,c);c.syncTools();assert.equal(scripts.length,0);const dock=body.children.at(-1);const open=dock.children[0].fn();assert.equal(scripts.length,1);c.ToanExamTools={mount:()=>{mounted++;return {showCalc(){opened++},showScratch(){opened++},dispose(){disposed++}}}};scripts[0].onload();await open;assert.equal(mounted,1);assert.equal(opened,1);assert.equal(c.state.end,100);assert.equal(c.state.answers.q,1);await dock.children[1].fn();assert.equal(opened,2);assert.equal(scripts.length,1);c.state.submitted=true;c.syncTools();assert.equal(disposed,1);assert.ok(dock.removed);c.state.submitted=false;c.teacherView=true;c.syncTools();assert.equal(mounted,1);assert.equal(body.children.length,1);
+// A tool script resolving after the attempt was submitted must not open a window.
+c.teacherView=false;delete c.ToanExamTools;vm.runInContext('toolLoading=null',c);c.syncTools();const pending=body.children.at(-1).children[0].fn();c.state.submitted=true;c.syncTools();c.ToanExamTools={mount:()=>{throw Error('opened after submission')}};scripts.at(-1).onload();await pending;assert.equal(mounted,1);console.log('PASS lifecycle: lazy load, no mutation to answers/deadline, shared instance, closes on submit, teachers excluded, late load ignored');
