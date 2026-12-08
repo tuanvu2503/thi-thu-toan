@@ -1,11 +1,11 @@
-/* Math Studio v1.15.2: independent local scratchpad and isolated external calculator. */
+/* Math Studio v1.15.3: independent local scratchpad and isolated external calculator. */
 (function(global){'use strict';
 const CALC_URL='https://tikz-physics.github.io/casio-fx580vnx/';
 // Use an independently hosted, authorized emulator only. Never run third-party
 // scripts/ROM under the learning website's own origin.
 function calculatorSource(config,origin){
  if(config?.enabled!==true||typeof config.url!=='string'||!origin)return null;
- try{const u=new URL(config.url);if(u.protocol!=='https:'||u.origin===origin||u.username||u.password)return null;return u.href}catch{return null}
+ try{const u=new URL(config.url),parent=new URL(origin);const loopback=x=>x.hostname==='127.0.0.1'&&x.protocol==='http:';const privateTest=config.localPreview===true&&loopback(u)&&loopback(parent);if((u.protocol!=='https:'&&!privateTest)||u.origin===parent.origin||u.username||u.password|| (config.localPreview===true&&!privateTest))return null;return u.href}catch{return null}
 }
 const MAX_PAGES=24,MAX_POINTS=80000,MAX_HISTORY=35;
 const clamp=(v,a,b)=>Math.max(a,Math.min(Math.max(a,b),v));
@@ -27,7 +27,7 @@ function create({memberId,taskId,root,getClock=()=>null}){
  let active=true,z=60,calc=null,scratch=null,floatRect=null,mode='float',share=48,tool='pen',current=null,pointCount=model.pages.reduce((n,p)=>n+p.strokes.reduce((m,s)=>m+s.points.length,0),0);const histories=new WeakMap();let saveStatus,pageStatus,undoBtn,redoBtn,addBtn,backBtn,nextBtn,canvas,ctx,board,observer,penBtn,eraseBtn,palm,splitButton,fullButton,floatButton,ratio;let width=0,height=0,dpr=1;
  const viewport=()=>({w:document.documentElement.clientWidth,h:window.innerHeight});
  function bring(p){if(!p)return;p.style.zIndex=String(++z);if(z>800){z=60;if(calc)calc.style.zIndex='60';if(scratch)scratch.style.zIndex='61';p.style.zIndex=String(++z+2);z+=2}}
- function info(text){if(saveStatus)saveStatus.textContent=(text||storageError||'Nháp chỉ lưu trên thiết bị này.')+' · v1.15.2'}
+ function info(text){if(saveStatus)saveStatus.textContent=(text||storageError||'Nháp chỉ lưu trên thiết bị này.')+' · v1.15.3'}
  function persist(){try{localStorage.setItem(key,JSON.stringify(model));storageError='';info();return true}catch(e){storageError='Không lưu được nháp (bộ nhớ đầy hoặc bị chặn). Nháp hiện chỉ còn trong trang này.';info();return false}}
  function historyFor(p){if(!histories.has(p))histories.set(p,{undo:[],redo:[]});return histories.get(p)}
  const page=()=>model.pages[model.page];
@@ -61,7 +61,7 @@ function create({memberId,taskId,root,getClock=()=>null}){
    const foot=el('div','ms-calc-foot'),source=el('span'),link=el('a','','Mở trang gốc ↗');link.target='_blank';link.rel='noopener noreferrer';
    const fallback=btn('Dùng bản cũ',()=>setSource(CALC_URL),'Chuyển sang máy tính dự phòng');
    const retry=btn('Thử bản B',()=>{if(candidate)setSource(candidate)},'Chuyển sang máy tính phương án B');
-   function setSource(url){const isB=!!candidate&&url===candidate;source.textContent=isB?'vinhtran82ai · Bản thử nghiệm':'Tikz-Physics · Nếu không hiện:';frame.title=isB?'Giả lập fx-580VN X – phương án B':'Giả lập Casio fx-580VN X từ Tikz-Physics';link.href=url;fallback.hidden=!isB;retry.hidden=!candidate||isB;if(frame.src!==url)frame.src=url;}
+   function setSource(url){const isB=!!candidate&&url===candidate;source.textContent=isB?'Casio B · Nếu không hiện, dùng bản cũ':'Tikz-Physics · Máy tính dự phòng';frame.title=isB?'Giả lập fx-580VN X – phương án B':'Giả lập Casio fx-580VN X từ Tikz-Physics';link.href=url;fallback.hidden=!isB;retry.hidden=!candidate||isB;if(frame.src!==url)frame.src=url;}
    foot.append(source,link);if(candidate)foot.append(fallback,retry);
    calc.insertBefore(frame,calc.querySelector('.ms-resize'));calc.insertBefore(foot,calc.querySelector('.ms-resize'));setSource(candidate||CALC_URL);
   }
