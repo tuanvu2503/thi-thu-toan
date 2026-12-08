@@ -1,4 +1,4 @@
-/* Math Studio v1.15.5: independent local scratchpad and isolated external calculator. */
+/* Math Studio v1.15.6: independent local scratchpad and isolated external calculator. */
 (function(global){'use strict';
 const CALC_URL='https://tikz-physics.github.io/casio-fx580vnx/';
 // Use an independently hosted, authorized emulator only. Never run third-party
@@ -27,7 +27,7 @@ function create({memberId,taskId,root,getClock=()=>null}){
  let active=true,z=60,calc=null,scratch=null,floatRect=null,mode='float',share=48,tool='pen',current=null,pointCount=model.pages.reduce((n,p)=>n+p.strokes.reduce((m,s)=>m+s.points.length,0),0);const histories=new WeakMap();let saveStatus,pageStatus,undoBtn,redoBtn,addBtn,backBtn,nextBtn,canvas,ctx,board,observer,penBtn,eraseBtn,palm,splitButton,fullButton,floatButton,ratio;let width=0,height=0,dpr=1,saveTimer=null,dirty=false,fitPending=false;let lastPenAt=-Infinity;
  const viewport=()=>({w:document.documentElement.clientWidth,h:window.innerHeight});
  function bring(p){if(!p)return;p.style.zIndex=String(++z);if(z>800){z=60;if(calc)calc.style.zIndex='60';if(scratch)scratch.style.zIndex='61';p.style.zIndex=String(++z+2);z+=2}}
- function info(text){const msg=(text||storageError||'Nháp chỉ lưu trên thiết bị này.')+' · v1.15.5';if(saveStatus&&saveStatus.textContent!==msg)saveStatus.textContent=msg}
+ function info(text){const msg=(text||storageError||'Nháp chỉ lưu trên thiết bị này.')+' · v1.15.6';if(saveStatus&&saveStatus.textContent!==msg)saveStatus.textContent=msg}
  function cancelSave(){if(saveTimer!==null){clearTimeout(saveTimer);saveTimer=null}}
  function persist(){cancelSave();try{localStorage.setItem(key,JSON.stringify(model));dirty=false;storageError='';info();return true}catch(e){storageError='Không lưu được nháp (bộ nhớ đầy hoặc bị chặn). Nháp hiện chỉ còn trong trang này.';info();return false}}
  // Never serialize the notebook while the pencil is moving or immediately on lift.
@@ -64,15 +64,14 @@ function create({memberId,taskId,root,getClock=()=>null}){
    const base=calculatorSource(global.ToanCalculatorConfig,global.location?.origin);const candidate=base?(()=>{const u=new URL(base);u.searchParams.set('embed','1');return u.href})():null;
    const frame=el('iframe','ms-calc-frame');frame.setAttribute('sandbox','allow-scripts allow-same-origin');frame.referrerPolicy='no-referrer';frame.setAttribute('allow',"camera 'none'; microphone 'none'; geolocation 'none'; clipboard-read 'none'; clipboard-write 'none'");
    const frameBox=el('div','ms-calc-frame-box');frameBox.append(frame);const zones=['top','left','right'].map(side=>{const zone=el('div','ms-calc-body-drag ms-calc-body-drag-'+side);zone.title='Giữ và kéo thân máy để di chuyển';zone.hidden=true;s.bindMove(zone);if(side!=='top'){zone.tabIndex=-1;zone.setAttribute('aria-hidden','true')}frameBox.append(zone);return zone});
-   const fallback=btn('↺',()=>setSource(CALC_URL),'Chuyển sang máy tính dự phòng');
    const retry=btn('B',()=>{if(candidate)setSource(candidate)},'Chuyển sang máy tính phương án B');
-   function setSource(url){const isB=!!candidate&&url===candidate;calc.classList.toggle('ms-calc-compact',isB);zones.forEach(zone=>zone.hidden=!isB);frame.title=isB?'Giả lập fx-580VN X – phương án B':'Giả lập Casio fx-580VN X từ Tikz-Physics';fallback.hidden=!isB;retry.hidden=!candidate||isB;if(frame.src!==url)frame.src=url;}
-   if(candidate)s.actions.append(fallback,retry);
+   function setSource(url){const isB=!!candidate&&url===candidate;calc.classList.toggle('ms-calc-compact',isB);zones.forEach(zone=>zone.hidden=!isB);frame.title=isB?'Giả lập fx-580VN X – phương án B':'Giả lập Casio fx-580VN X từ Tikz-Physics';retry.hidden=!candidate||isB;if(frame.src!==url)frame.src=url;}
+   if(candidate)s.actions.append(retry);
    calc.insertBefore(frameBox,calc.querySelector('.ms-resize'));setSource(candidate||CALC_URL);
   }
   calc.hidden=false;constrain(calc);bring(calc)
  }
- function calcSize(w,v){const max=Math.max(1,Math.min(v.w-4,(v.h-44)*407/697));w=clamp(w,Math.min(205,max),max);return {w,h:w*697/407+40}}
+ function calcSize(w,v){const max=Math.max(1,Math.min(v.w-4,(v.h-4)*407/697));w=clamp(w,Math.min(205,max),max);return {w,h:w*697/407}}
  function resizeCalc(f){const r=calc.getBoundingClientRect(),v=viewport();if(calc.classList.contains('ms-calc-compact')){const n=calcSize(r.width*f,v);place(calc,r.x,r.y,n.w,n.h)}else place(calc,r.x,r.y,clamp(r.width*f,Math.min(205,v.w),v.w),clamp(r.height*f,Math.min(285,v.h),v.h));bring(calc)}
  function setSplit(on){const was=document.body.classList.contains('ms-split');if(was===on)return;const scroll=was?root.scrollTop:window.scrollY;const anchor=scroll>10?Array.from(root.querySelectorAll('.question')).find(q=>q.getBoundingClientRect().bottom>40):null;const offset=anchor?.getBoundingClientRect().top||0;document.body.classList.toggle('ms-split',on);requestAnimationFrame(()=>{if(!active)return;if(anchor){const delta=anchor.getBoundingClientRect().top-offset;if(on)root.scrollTop+=delta;else window.scrollBy(0,delta)}else if(on)root.scrollTop=0;else window.scrollTo(0,0)})}
  function applyMode(next){end();if(!scratch)return;const old=mode;if(old==='float'&&next!=='float')floatRect=scratch.getBoundingClientRect();mode=next;setSplit(mode==='split'&&!scratch.hidden);scratch.classList.toggle('ms-scratch-split',mode==='split');scratch.classList.toggle('ms-scratch-full',mode==='full');ratio.hidden=mode!=='split';if(mode==='float'&&old!=='float'){const v=viewport(),r=floatRect;place(scratch,r?.x??Math.max(6,v.w-Math.min(530,v.w-12)-8),r?.y??12,r?.width??Math.min(530,v.w-12),r?.height??Math.min(730,v.h-24))}for(const [b,m] of [[splitButton,'split'],[floatButton,'float'],[fullButton,'full']])b.setAttribute('aria-pressed',String(mode===m));document.documentElement.style.setProperty('--ms-scratch-share',share+'%');bring(scratch);requestAnimationFrame(()=>{fit();global.CH1Runtime?.markMathOverflow?.(root)})}
