@@ -48,3 +48,5 @@ body.ms-ink-open input,body.ms-ink-open textarea,body.ms-ink-open [contenteditab
 /* v1.15.8: isolate canvas painting; prevent browser touch gestures on paper. */
 .ms-paper-stack{contain:layout paint;touch-action:none;-webkit-touch-callout:none}
 .ms-ink-live{will-change:transform;transform:translateZ(0)}
+
+.ms-fast-touch{border-left:1px solid #dce7e9;padding-left:6px}
