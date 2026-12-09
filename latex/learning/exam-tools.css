@@ -51,12 +51,24 @@ body.ms-ink-open input,body.ms-ink-open textarea,body.ms-ink-open [contenteditab
 
 .ms-fast-touch{border-left:1px solid #dce7e9;padding-left:6px}
 
-/* v1.15.12: zoom only the paper, never the exam. */
+/* v1.15.13: zoom only the paper, never the exam. */
 .ms-paper-board{touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none;position:relative}
 .ms-paper-stack{transform-origin:center center;will-change:transform}
 .ms-paper-zoom{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:3px 8px;border-bottom:1px solid #dce7e9;flex:none;background:#f8fbfa}
 .ms-paper-zoom .ms-tool-button{min-height:30px;padding:4px 8px}.ms-zoom-label{font-size:12px;min-width:43px;text-align:center;font-variant-numeric:tabular-nums}
 .ms-paper-nav,.ms-paper-nav .ms-paper{cursor:grab}.ms-paper-nav:active,.ms-paper-nav:active .ms-paper{cursor:grabbing}
 
-/* v1.15.12: transient native predictions never intercept input. */
+/* v1.15.13: transient native predictions never intercept input. */
 .ms-ink-predicted{position:absolute;inset:0;display:block;pointer-events:none;background:transparent;touch-action:none;max-width:none;max-height:none}
+
+/* v1.15.13: compact toolbar; secondary controls occupy space only when open. */
+.ms-scratch .ms-scratch-tools{gap:4px;padding:4px 7px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+.ms-scratch .ms-scratch-tools>*{flex:none}
+.ms-scratch .ms-scratch-tools .ms-tool-button{min-height:36px;min-width:36px;padding:5px 8px}
+.ms-scratch .ms-zoom-label{margin-left:auto;min-width:46px;font-size:12px;font-variant-numeric:tabular-nums}
+.ms-scratch .ms-head-actions .ms-tool-button{font-size:20px;line-height:1;min-height:36px}
+.ms-scratch-settings{flex:none;max-height:32vh;overflow:auto;overscroll-behavior:contain;background:#f8fbfa;border-bottom:1px solid #dce7e9}
+.ms-scratch-preferences{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:5px 8px;border-bottom:1px solid #dce7e9}
+.ms-scratch-preferences .ms-fast-touch{border:0;padding-left:0}
+.ms-scratch .ms-pages{justify-content:center;gap:5px;padding-block:3px}
+.ms-scratch .ms-save-status{padding-block:2px;font-size:10px}
