@@ -1,4 +1,4 @@
-/* Math Studio v1.15.14: independent local scratchpad and isolated external calculator. */
+/* Math Studio v1.15.15: independent local scratchpad and isolated external calculator. */
 (function(global){'use strict';
 const CALC_URL='https://tikz-physics.github.io/casio-fx580vnx/';
 // Use an independently hosted, authorized emulator only. Never run third-party
@@ -26,7 +26,7 @@ const choose=(label,items,value,fn)=>{const s=el('select','ms-tool-select');s.se
 let instance=null;
 function create({memberId,taskId,root,getClock=()=>null}){
  const key='ch1-scratch-v1:'+memberId+':'+taskId;const penDefault=!!(global.navigator?.maxTouchPoints>0||window.matchMedia?.('(any-pointer: coarse)').matches);let model=empty(penDefault),storageError='',initialError='';try{const raw=localStorage.getItem(key);if(raw)model=sanitize(JSON.parse(raw),penDefault);}catch(e){initialError='Không đọc được nháp cũ trên thiết bị.';storageError=initialError;}
- let active=true,z=60,calc=null,scratch=null,floatRect=null,mode='float',share=48,tool='pen',current=null,pointCount=model.pages.reduce((n,p)=>n+p.strokes.reduce((m,s)=>m+s.points.length,0),0);const histories=new WeakMap();let saveStatus,pageStatus,undoBtn,redoBtn,addBtn,backBtn,nextBtn,canvas,ctx,board,liveCanvas,liveCtx,paperStack,observer,penBtn,eraseBtn,palm,splitButton,fullButton,floatButton,ratio;let width=0,height=0,dpr=1,saveTimer=null,dirty=false,fitPending=false;let lastPenAt=-Infinity,front=null,previewBounds=null;let inputStats=null,fastToggle;
+ let active=true,z=60,calc=null,scratch=null,floatRect=null,mode='float',share=48,tool='pen',current=null,pointCount=model.pages.reduce((n,p)=>n+p.strokes.reduce((m,s)=>m+s.points.length,0),0);const histories=new WeakMap();let saveStatus,pageStatus,undoBtn,redoBtn,addBtn,backBtn,nextBtn,canvas,ctx,board,liveCanvas,liveCtx,paperStack,observer,penBtn,eraseBtn,palm,splitButton,fullButton,floatButton,ratio;let width=0,height=0,dpr=1,saveTimer=null,dirty=false,fitPending=false;let lastPenAt=-Infinity,front=null,previewBounds=null;let inputStats=null,fastToggle;const inputCounts={pen:0,touch:0,accepted:0,blocked:0,last:"—"};function rejectInput(reason){inputCounts.blocked++;inputCounts.last=reason;}
  let predictedCanvas,predictedCtx,predictionToggle,predictionEnabled=true,predictionTimer=null,predictionBounds=null;
  let idleSave=null;
  let view={z:1,x:0,y:0},zoomLabel,viewTouches=new Map(),viewGesture=null,viewDirty=false,gestureLock=false,settingsPanel,settingsBtn,controlsTimer=null;
@@ -50,12 +50,13 @@ function create({memberId,taskId,root,getClock=()=>null}){
   e.preventDefault();
   if(t==='pointerdown'){
    if(current&&(current.type==='pen'||current.explicit||current.type==='mouse'))return;
-   if(viewTouches.size>=2||viewTouches.has(id))return;
+   if(viewTouches.has(id))return;
+   if(viewTouches.size>=2){if(!gestureLock&&!current&&!model.penOnly&&!largeContact(e)){const broad=[...viewTouches].find(([,p])=>p.big);if(broad)viewTouches.delete(broad[0]);else return;}else return;}
    const p=centerPoint(e);viewTouches.set(id,{...p,ox:p.x,oy:p.y,big:largeContact(e)});
    if(canCapture)try{(e.currentTarget||canvas).setPointerCapture(id)}catch{}
    if(viewTouches.size===2){
     const contacts=[...viewTouches.values()];for(const p of contacts){p.ox=p.x;p.oy=p.y}gestureBase();
-    if(!contacts.some(p=>p.big)){beginNavigation();return}
+    if(!contacts.some(p=>p.big)&&(model.penOnly||!current||current.erase||!model.fastTouch)){beginNavigation();return}
     // A resting palm must not cancel a real capacitive stylus stroke.
     if(!gestureLock&&!current&&!model.penOnly&&!largeContact(e))fn(e);
     return;
@@ -66,8 +67,10 @@ function create({memberId,taskId,root,getClock=()=>null}){
   if(t==='pointermove'){
    const p=viewTouches.get(id);Object.assign(p,centerPoint(e));
    if(!gestureLock&&viewTouches.size===2){
-    const contacts=[...viewTouches.values()], broad=contacts.filter(p=>p.big);
-    if((model.penOnly||!current?contacts:broad).some(p=>Math.hypot(p.x-p.ox,p.y-p.oy)>=6)){
+    const contacts=[...viewTouches.entries()], broad=contacts.filter(([,p])=>p.big);
+    // In compatibility mode, a resting second contact must not erase a writing stroke.
+    const candidates=model.penOnly||!current?contacts:broad.length?broad:contacts.filter(([id])=>id!==current.id);
+    if(candidates.some(([,p])=>Math.hypot(p.x-p.ox,p.y-p.oy)>=6)){
      // Keep the initial anchor so the first movement is not lost.
      const g=viewGesture;beginNavigation();if(g)viewGesture=g;
     }
@@ -81,7 +84,12 @@ function create({memberId,taskId,root,getClock=()=>null}){
  }
  function routePointer(e,fn,type){const event=e.type?e:{...e,type};
   if(event.pointerType==='touch'){if(nativeTouchRoute()){event.preventDefault();return}routeTouch(event,fn);return}
-  if(gestureLock){if(event.pointerType==='pen'&&type==='pointerdown'&&!viewDirty)resetGesture();else return;}
+  if(event.pointerType==='pen'&&type==='pointerdown'){
+   if(current?.explicit&&current.direct)return; // Native stylus already owns this contact.
+   if(current?.type==='touch')discardTouch(true);
+   else if(current?.type==='pen')end(undefined,true); // Recover a missed up/cancel.
+   if(viewTouches.size||gestureLock){fitPending=fitPending||viewDirty;resetGesture();}
+  }else if(gestureLock||current?.explicit&&current.direct&&event.pointerType==='pen')return;
   fn(event)
  }
  function scheduleControls(){if(controlsTimer!==null)return;controlsTimer=setTimeout(()=>{controlsTimer=null;if(!current&&active)updateControls()},80)}
@@ -96,7 +104,7 @@ function create({memberId,taskId,root,getClock=()=>null}){
  const overlayInk=s=>s.ink==='freehand'||s.ink==='inknote';
  const viewport=()=>({w:document.documentElement.clientWidth,h:window.innerHeight});
  function bring(p){if(!p||front===p)return;front=p;p.style.zIndex=String(++z);if(z>800){z=60;if(calc)calc.style.zIndex='60';if(scratch)scratch.style.zIndex='61';p.style.zIndex=String(++z+2);z+=2}}
- function info(text){const msg=(text||storageError||'Nháp chỉ lưu trên thiết bị này.')+' · '+(inkReady()?'InkNote':'InkNote chưa tải · bút chuẩn dự phòng')+(model.fastTouch?' · Bút tương thích':'')+' · v1.15.14';if(saveStatus&&saveStatus.textContent!==msg)saveStatus.textContent=msg}
+ function info(text){const msg=(text||storageError||'Nháp chỉ lưu trên thiết bị này.')+' · '+(inkReady()?'InkNote':'InkNote chưa tải · bút chuẩn dự phòng')+(model.fastTouch?' · Bút tương thích':'')+' · v1.15.15';if(saveStatus&&saveStatus.textContent!==msg)saveStatus.textContent=msg}
  function cancelSave(){if(saveTimer!==null){clearTimeout(saveTimer);saveTimer=null}if(idleSave!==null){global.cancelIdleCallback?.(idleSave);idleSave=null}}
  function persist(){cancelSave();try{localStorage.setItem(key,JSON.stringify(model));dirty=false;storageError='';info();return true}catch(e){storageError='Không lưu được nháp (bộ nhớ đầy hoặc bị chặn). Nháp hiện chỉ còn trong trang này.';info();return false}}
  // Never serialize the notebook while the pencil is moving or immediately on lift.
@@ -162,14 +170,14 @@ function create({memberId,taskId,root,getClock=()=>null}){
  function clearLive(full=false){clearPrediction();if(liveCtx){const b=previewBounds;if(full)liveCtx.clearRect(0,0,width,height);else if(b)liveCtx.clearRect(b[0],b[1],b[2]-b[0],b[3]-b[1])}previewBounds=null}
  function draw(){if(!ctx||!width||!height)return;ctx.setTransform(dpr,0,0,dpr,0,0);background();for(const s of page().strokes){if(s===current?.stroke&&overlayInk(s))continue;renderInk(s)}clearLive(true);if(current?.stroke&&overlayInk(current.stroke))preview(current.stroke,current.stroke.points)}
  function nowMs(){return global.performance?.now?.()??Date.now()}
- function showInputStats(){if(!inputStats){info('Chưa có nét để đo. Viết vài nét rồi thử lại.');return}const t=inputStats;info('Đo nét cuối: '+t.type+' · sự kiện '+(t.dispatch===null?'không đo được':Math.round(t.dispatch)+' ms')+' · vẽ điểm đầu '+t.draw.toFixed(1)+' ms · điểm di chuyển đầu '+(t.firstMove===null?'—':Math.round(t.firstMove)+' ms')+' (không gồm độ trễ phần cứng/màn hình)')}
+ function showInputStats(){const counts=' · thử bắt đầu: bút '+inputCounts.pen+' / cảm ứng '+inputCounts.touch+' · nhận '+inputCounts.accepted+' · từ chối '+inputCounts.blocked+' ('+inputCounts.last+')';if(!inputStats){info('Chưa có nét để đo'+counts);return}const t=inputStats;info('Đo nét cuối: '+t.type+' · sự kiện '+(t.dispatch===null?'không đo được':Math.round(t.dispatch)+' ms')+' · vẽ điểm đầu '+t.draw.toFixed(1)+' ms · điểm di chuyển đầu '+(t.firstMove===null?'—':Math.round(t.firstMove)+' ms')+counts+' (không gồm độ trễ phần cứng/màn hình)')}
  function fit(){if(!canvas||scratch.hidden)return;if(current||viewTouches.size){fitPending=true;return;}fitPending=false;const {bw,bh}=viewSize();if(bw<10||bh<10)return;const w=Math.floor(Math.min(bw,bh*.8)),h=Math.floor(w*1.25),r=Math.max(1,Math.min(4,Math.min(3,window.devicePixelRatio||1)*Math.max(1,view.z),Math.sqrt(4000000/(w*h))));if(width===w&&height===h&&dpr===r){applyView();return}width=w;height=h;dpr=r;for(const c of [canvas,liveCanvas]){c.style.width=w+'px';c.style.height=h+'px';c.width=Math.round(w*r);c.height=Math.round(h*r)}liveCtx.setTransform(r,0,0,r,0,0);if(predictedCanvas){clearPrediction();const pr=Math.min(r,2,Math.sqrt(1000000/(w*h)));predictedCanvas.style.width=w+'px';predictedCanvas.style.height=h+'px';predictedCanvas.width=Math.round(w*pr);predictedCanvas.height=Math.round(h*pr);predictedCtx?.setTransform(pr,0,0,pr,0,0)}applyView();draw()}
  function point(ev,r=current?.rect||canvas.getBoundingClientRect()){return [Math.round(clamp((ev.clientX-r.left)/r.width,0,1)*10000)/10000,Math.round(clamp((ev.clientY-r.top)/r.height,0,1)*10000)/10000,.5]}
  function erase(p){const a=page().strokes;const found=a.filter(s=>!hit(s,p[0]*width,p[1]*height,width,height,11/view.z));if(found.length!==a.length){if(!current.changed){remember();current.changed=true}page().strokes=found;draw()}}
  function move(ev){if(!current||ev.pointerId!==current.id)return;clearPrediction();ev.preventDefault();if(current.type==='pen')lastPenAt=Date.now();if(ev.type!=='pointerup'&&inputStats&&inputStats.firstMove===null)inputStats.firstMove=nowMs()-current.started;let events=[];try{events=ev.getCoalescedEvents?.()||[]}catch{}const samples=[...events,ev];const s=current.stroke,batch=s?[s.points.at(-1)]:[];for(const e of samples){if(!Number.isFinite(e.clientX)||!Number.isFinite(e.clientY))continue;const p=point(e);if(current.erase){erase(p);continue}if(pointCount>=MAX_POINTS){info('Đã đạt giới hạn nét viết. Xóa bớt trang hoặc nét để viết tiếp.');break}const a=s.points.at(-1);if(p[0]===a[0]&&p[1]===a[1])continue;s.points.push(p);pointCount++;batch.push(p)}if(batch.length>1){if(overlayInk(s))preview(s,batch);else ballPath(s,batch);if(s&&overlayInk(s))predict(ev,s)}}
- function end(ev){if(!current||(ev&&ev.pointerId!==current.id))return;clearPrediction();if(ev?.type==='pointercancel'&&current.type==='touch'&&(current.stroke||current.eraseSnapshot)){discardTouch();if(dirty)queueSave();if(fitPending)fit();updateControls();return}if(ev?.type==='pointerup')move(ev);const done=current;if(done.type==='pen')lastPenAt=Date.now();current=null;if(!done.direct&&canvas.hasPointerCapture?.(done.id))canvas.releasePointerCapture(done.id);if(done.stroke){if(overlayInk(done.stroke))commitInk(done.stroke);rememberInk(done.stroke);queueSave()}else if(done.changed){recalc();queueSave()}else if(dirty)queueSave();if(fitPending)fit();scheduleControls()}
+ function end(ev,deferFit=false){if(!current||(ev&&ev.pointerId!==current.id))return;clearPrediction();if(ev?.type==='pointercancel'&&current.type==='touch'&&(current.stroke||current.eraseSnapshot)){discardTouch();if(dirty)queueSave();if(fitPending)fit();updateControls();return}if(ev?.type==='pointerup')move(ev);const done=current;if(done.type==='pen')lastPenAt=Date.now();current=null;if(!done.direct&&canvas.hasPointerCapture?.(done.id))canvas.releasePointerCapture(done.id);if(done.stroke){if(overlayInk(done.stroke))commitInk(done.stroke);rememberInk(done.stroke);queueSave()}else if(done.changed){recalc();queueSave()}else if(dirty)queueSave();if(fitPending&&!deferFit)fit();scheduleControls()}
  function discardTouch(keepCapture=false){const done=current;if(!done)return;current=null;if(!keepCapture&&!done.direct&&canvas.hasPointerCapture?.(done.id))canvas.releasePointerCapture(done.id);if(done.stroke){page().strokes.pop();pointCount-=done.stroke.points.length;if(overlayInk(done.stroke))clearLive();else draw()}else if(done.changed&&done.eraseSnapshot){const h=historyFor(page());page().strokes=done.eraseSnapshot.strokes;h.undo=done.eraseSnapshot.undo;h.redo=done.eraseSnapshot.redo;recalc();draw()}else if(done.changed){recalc();queueSave()}if(dirty)queueSave();scheduleControls()}
- function start(ev){const began=nowMs();if(!active||gestureLock||!Number.isFinite(ev.clientX)||!Number.isFinite(ev.clientY))return;if((ev.pointerType==='pen'||ev.explicit)&&viewTouches.size){if(current?.type==='touch'&&!current.explicit)discardTouch();resetGesture();}if(ev.pointerType==='mouse'&&ev.button!==0)return;ev.preventDefault();if(directMode()&&ev.pointerType==='touch'&&!ev.direct)return;const now=Date.now();if(ev.pointerType==='pen')lastPenAt=now;if(model.penOnly&&ev.pointerType!=='pen')return;if(ev.pointerType==='touch'&&((!model.fastTouch&&now-lastPenAt<750)||(ev.width>=30&&ev.height>=20)||(model.fastTouch&&Math.max(ev.width||0,ev.height||0)>=48)))return;if(current){if((ev.pointerType==='pen'||ev.explicit)&&current.type==='touch'&&!current.explicit)discardTouch();else return}if(tool==='pen'&&pointCount>=MAX_POINTS){info('Đã đạt giới hạn nét viết. Xóa bớt nét hoặc trang.');return}cancelSave();const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height){if(dirty)queueSave();return}current={id:ev.pointerId,type:ev.pointerType,direct:!!ev.direct,explicit:!!ev.explicit,rect,erase:tool==='erase',changed:false,started:began};const p=point(ev,rect);if(current.erase){if(ev.pointerType==='touch'&&!ev.explicit){const h=historyFor(page());current.eraseSnapshot={strokes:page().strokes,undo:h.undo.slice(),redo:h.redo.slice()}}if(!ev.direct)try{canvas.setPointerCapture(ev.pointerId)}catch{}erase(p);return}const s={color:model.color,width:model.width,ink:inkReady()?'inknote':'ball',points:[p]};page().strokes.push(s);current.stroke=s;pointCount++;if(overlayInk(s)){const x=p[0]*width,y=p[1]*height,pad=Math.max(4,s.width+3);previewBounds=[x-pad,y-pad,x+pad,y+pad];liveCtx.fillStyle=s.color;liveCtx.beginPath();liveCtx.arc(x,y,Math.max(1.5,s.width*Math.max(.65,width/800))/2,0,Math.PI*2);liveCtx.fill()}else segment(s,p,p);if(!ev.direct)try{canvas.setPointerCapture(ev.pointerId)}catch{}const delay=began-ev.timeStamp;inputStats={type:ev.pointerType+(ev.direct?' / Touch Events':' / Pointer Events'),dispatch:Number.isFinite(delay)&&delay>=0&&delay<60000?delay:null,draw:nowMs()-began,firstMove:null}}
+ function start(ev){const began=nowMs();if(ev.pointerType==='pen'||ev.explicit)inputCounts.pen++;else if(ev.pointerType==='touch')inputCounts.touch++;if(!active||gestureLock||!Number.isFinite(ev.clientX)||!Number.isFinite(ev.clientY)){rejectInput('cử chỉ hoặc tọa độ');return;}if((ev.pointerType==='pen'||ev.explicit)&&viewTouches.size){if(current?.type==='touch'&&!current.explicit)discardTouch();resetGesture();}if(ev.pointerType==='mouse'&&ev.button!==0)return;ev.preventDefault();if(directMode()&&ev.pointerType==='touch'&&!ev.direct)return;const now=Date.now();if(ev.pointerType==='pen')lastPenAt=now;if(model.penOnly&&ev.pointerType!=='pen'&&!ev.explicit){rejectInput('chống tì tay');return;}if(ev.pointerType==='touch'&&((!model.fastTouch&&now-lastPenAt<750)||(ev.width>=30&&ev.height>=20)||(model.fastTouch&&Math.max(ev.width||0,ev.height||0)>=48))&&!ev.explicit){rejectInput('lọc tiếp xúc');return;}if(current){if((ev.pointerType==='pen'||ev.explicit)&&current.type==='touch'&&!current.explicit)discardTouch();else{rejectInput('nét trước chưa kết thúc');return}}if(tool==='pen'&&pointCount>=MAX_POINTS){info('Đã đạt giới hạn nét viết. Xóa bớt nét hoặc trang.');return}cancelSave();const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height){if(dirty)queueSave();return}current={id:ev.pointerId,type:ev.pointerType,direct:!!ev.direct,explicit:!!ev.explicit,rect,erase:tool==='erase',changed:false,started:began};inputCounts.accepted++;const p=point(ev,rect);if(current.erase){if(ev.pointerType==='touch'&&!ev.explicit){const h=historyFor(page());current.eraseSnapshot={strokes:page().strokes,undo:h.undo.slice(),redo:h.redo.slice()}}if(!ev.direct)try{canvas.setPointerCapture(ev.pointerId)}catch{}erase(p);return}const s={color:model.color,width:model.width,ink:inkReady()?'inknote':'ball',points:[p]};page().strokes.push(s);current.stroke=s;pointCount++;if(overlayInk(s)){const x=p[0]*width,y=p[1]*height,pad=Math.max(4,s.width+3);previewBounds=[x-pad,y-pad,x+pad,y+pad];liveCtx.fillStyle=s.color;liveCtx.beginPath();liveCtx.arc(x,y,Math.max(1.5,s.width*Math.max(.65,width/800))/2,0,Math.PI*2);liveCtx.fill()}else segment(s,p,p);if(!ev.direct)try{canvas.setPointerCapture(ev.pointerId)}catch{}const delay=began-ev.timeStamp;inputStats={type:ev.pointerType+(ev.direct?' / Touch Events':' / Pointer Events'),dispatch:Number.isFinite(delay)&&delay>=0&&delay<60000?delay:null,draw:nowMs()-began,firstMove:null}}
  // Optional compatibility route for capacitive styluses reported as touch.
  // Use one native touch identifier; never wait for pressure or a long press.
  // Contact size is a heuristic, not a reliable way to identify a palm.
@@ -181,9 +189,22 @@ function create({memberId,taskId,root,getClock=()=>null}){
   if(!type)return;
   // Touch Events and Pointer Events must not both handle the same touch.
   // A native stylus classification, when available, is never a gesture finger.
-  if(type==='pointerdown'&&directMode()&&allowInk&&!gestureLock){const stylus=changed.find(t=>t.touchType==='stylus');if(stylus){const e=directEvent(ev,stylus,type);e.width=1;e.height=1;e.explicit=true;start(e);return}}
+  // Reconcile a missed touchend using the browser's authoritative active list.
+  if(type==='pointerdown'&&ev.touches){const ids=new Set(Array.from(ev.touches,t=>'touch:'+t.identifier));
+   if(current?.direct&&!ids.has(current.id))end(undefined,true);
+   let removed=false;for(const id of viewTouches.keys())if(!ids.has(id)){viewTouches.delete(id);removed=true;}
+   if(removed){if(!viewTouches.size){fitPending=fitPending||viewDirty;resetGesture();}else gestureBase();}
+  }
+  // A stylus classified by Safari always wins over fingers, including after zoom.
+  // If Pointer Events already started the pen, do not start its mirrored Touch Event.
+  if(type==='pointerdown'&&allowInk){const stylus=changed.find(t=>t.touchType==='stylus');if(stylus){
+   if(current?.type==='pen'&&!current.direct)return;
+   if(current?.type==='touch'&&!current.explicit)discardTouch(true);
+   else if(current?.explicit)end(undefined,true);
+   fitPending=fitPending||viewDirty;resetGesture();const e=directEvent(ev,stylus,type);e.pointerType='pen';e.width=1;e.height=1;e.explicit=true;start(e);return;
+  }}
   for(const t of changed){const e=directEvent(ev,t,type);const fn=type==='pointerdown'?(allowInk?start:()=>{}):type==='pointermove'?move:end;
-   if(current?.direct&&current.explicit&&current.id===e.pointerId){fn(e);continue}
+   if(current?.direct&&current.explicit&&current.id===e.pointerId){e.pointerType='pen';e.explicit=true;fn(e);continue}
    if(t.touchType==='stylus')continue;
    routeTouch(e,fn,false);
   }
