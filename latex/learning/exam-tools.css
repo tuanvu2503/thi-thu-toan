@@ -51,17 +51,17 @@ body.ms-ink-open input,body.ms-ink-open textarea,body.ms-ink-open [contenteditab
 
 .ms-fast-touch{border-left:1px solid #dce7e9;padding-left:6px}
 
-/* v1.15.16: zoom only the paper, never the exam. */
+/* v1.15.17: zoom only the paper, never the exam. */
 .ms-paper-board{touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none;position:relative}
 .ms-paper-stack{transform-origin:center center;will-change:transform}
 .ms-paper-zoom{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:3px 8px;border-bottom:1px solid #dce7e9;flex:none;background:#f8fbfa}
 .ms-paper-zoom .ms-tool-button{min-height:30px;padding:4px 8px}.ms-zoom-label{font-size:12px;min-width:43px;text-align:center;font-variant-numeric:tabular-nums}
 .ms-paper-nav,.ms-paper-nav .ms-paper{cursor:grab}.ms-paper-nav:active,.ms-paper-nav:active .ms-paper{cursor:grabbing}
 
-/* v1.15.16: transient native predictions never intercept input. */
+/* v1.15.17: transient native predictions never intercept input. */
 .ms-ink-predicted{position:absolute;inset:0;display:block;pointer-events:none;background:transparent;touch-action:none;max-width:none;max-height:none}
 
-/* v1.15.16: compact toolbar; secondary controls occupy space only when open. */
+/* v1.15.17: compact toolbar; secondary controls occupy space only when open. */
 .ms-scratch .ms-scratch-tools{gap:4px;padding:4px 7px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
 .ms-scratch .ms-scratch-tools>*{flex:none}
 .ms-scratch .ms-scratch-tools .ms-tool-button{min-height:36px;min-width:36px;padding:5px 8px}
@@ -73,8 +73,15 @@ body.ms-ink-open input,body.ms-ink-open textarea,body.ms-ink-open [contenteditab
 .ms-scratch .ms-pages{justify-content:center;gap:5px;padding-block:3px}
 .ms-scratch .ms-save-status{padding-block:2px;font-size:10px}
 
-/* v1.15.16: quick page clearing, and larger original-resolution question assets.
+/* v1.15.17: quick page clearing, and larger original-resolution question assets.
    Keep answer tables, MathJax, calculator and canvas dimensions untouched. */
 .ms-scratch .ms-scratch-tools .ms-clear-page{min-height:36px;padding-inline:8px}
 #app .question .content img.ms-exam-visual{max-width:100%;max-height:none;height:auto;object-fit:contain;image-rendering:auto;margin:14px auto}
-@media(min-width:1151px){body:not(.ms-split) #app .question .immini:not(.multicols):has(> .content:last-child img.ms-exam-visual){grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+@media(min-width:1151px){body:not(.ms-split) #app .question .immini:not(.multicols):not(.ms-paired-tables):has(> .content:last-child img.ms-exam-visual){grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+
+/* v1.15.17: balanced diagrams; paired tables occupy the full available column. */
+#app .question .content img.ms-exam-visual:not(.ms-exam-table-image){max-width:88%}
+#app .question .immini.ms-paired-tables{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));align-items:start;gap:12px}
+#app .question .ms-paired-table-frame{width:100%;min-width:0;overflow:hidden;margin:14px 0}
+#app .question .content .ms-paired-table-frame>img.ms-exam-table-image{width:100%;max-width:none;margin:0;display:block;height:auto}
+@media(max-width:760px){#app .question .immini.ms-paired-tables{grid-template-columns:minmax(0,1fr)}}

@@ -1,4 +1,4 @@
-/* Math Studio v1.15.16: independent local scratchpad and isolated external calculator. */
+/* Math Studio v1.15.17: independent local scratchpad and isolated external calculator. */
 (function(global){'use strict';
 const CALC_URL='https://tikz-physics.github.io/casio-fx580vnx/';
 // Use an independently hosted, authorized emulator only. Never run third-party
@@ -104,7 +104,7 @@ function create({memberId,taskId,root,getClock=()=>null}){
  const overlayInk=s=>s.ink==='freehand'||s.ink==='inknote';
  const viewport=()=>({w:document.documentElement.clientWidth,h:window.innerHeight});
  function bring(p){if(!p||front===p)return;front=p;p.style.zIndex=String(++z);if(z>800){z=60;if(calc)calc.style.zIndex='60';if(scratch)scratch.style.zIndex='61';p.style.zIndex=String(++z+2);z+=2}}
- function info(text){const msg=(text||storageError||'Nháp chỉ lưu trên thiết bị này.')+' · '+(inkReady()?'InkNote':'InkNote chưa tải · bút chuẩn dự phòng')+(model.fastTouch?' · Bút tương thích':'')+' · v1.15.16';if(saveStatus&&saveStatus.textContent!==msg)saveStatus.textContent=msg}
+ function info(text){const msg=(text||storageError||'Nháp chỉ lưu trên thiết bị này.')+' · '+(inkReady()?'InkNote':'InkNote chưa tải · bút chuẩn dự phòng')+(model.fastTouch?' · Bút tương thích':'')+' · v1.15.17';if(saveStatus&&saveStatus.textContent!==msg)saveStatus.textContent=msg}
  function cancelSave(){if(saveTimer!==null){clearTimeout(saveTimer);saveTimer=null}if(idleSave!==null){global.cancelIdleCallback?.(idleSave);idleSave=null}}
  function persist(){cancelSave();try{localStorage.setItem(key,JSON.stringify(model));dirty=false;storageError='';info();return true}catch(e){storageError='Không lưu được nháp (bộ nhớ đầy hoặc bị chặn). Nháp hiện chỉ còn trong trang này.';info();return false}}
  // Never serialize the notebook while the pencil is moving or immediately on lift.
