@@ -22,7 +22,7 @@ def filename(name):
         raise ConvertError('Tên tệp không hợp lệ trên Windows: '+name)
     return name
 
-def prepare_upload(obj, root):
+def prepare_upload(obj, root, theory=False):
     """Return (main source, count of images matched, names of unused images)."""
     root=Path(root)
     name=filename(obj.get('filename'))
@@ -51,7 +51,7 @@ def prepare_upload(obj, root):
     except UnicodeDecodeError as e: raise ConvertError('Hãy lưu tệp .tex với mã hóa UTF-8.') from e
     if re.search(r'\\(?:input|include)\s*\{',text):
         raise ConvertError('Đề có file LaTeX phụ (\\input/\\include). Hãy dùng ZIP chứa đầy đủ file phụ và ảnh.')
-    questions=parse(text)
+    questions=([{"id":"Lý thuyết","stem":text,"options":[],"solution":""}] if theory else parse(text))
     used=set(); missing=[]; destinations={}
     for q in questions:
         for fragment in [q['stem'],*q['options'],q['solution']]:

@@ -68,6 +68,14 @@ class Handler(BaseHTTPRequestHandler):
         if not self.valid_host(): return self.respond({'error':'Host không hợp lệ'},403)
         path=unquote(urlsplit(self.path).path)
         if path=='/': return self.respond(PAGE.read_text(encoding='utf-8').replace('__TOKEN__',TOKEN),typ='text/html; charset=utf-8')
+        if path=='/theory-preview': return self.respond(Path(__file__).with_name('theory-preview.html').read_text(encoding='utf-8'),typ='text/html; charset=utf-8')
+        if path in ('/theory-assets/theory-latex.js','/theory-assets/theory.css'):
+            p=SITE/'learning'/path.rsplit('/',1)[-1]
+            return self.respond(p.read_bytes(),typ=mimetypes.guess_type(p.name)[0]) if p.is_file() else self.respond({'error':'Chưa cập nhật file web LaTeX'},404)
+        m=re.fullmatch(r'/theory-result/([a-f0-9-]{36})/(source\.tex|lesson\.json|source\.zip)',path)
+        if m and getattr(self.server,'theory_preview_id',None)==m[1]:
+            p=WORK/'theory'/m[1]/m[2]
+            if p.is_file():return self.respond(p.read_bytes(),typ='application/json' if m[2]=='lesson.json' else 'application/octet-stream')
         if path=='/api/cloud-config':
             try: return self.respond(cloud_config())
             except (OSError,ConvertError) as e: return self.respond({'error':str(e)},400)
@@ -92,6 +100,48 @@ class Handler(BaseHTTPRequestHandler):
             n=int(self.headers.get('Content-Length','0'))
             if not 0<n<=45*1024**2: raise ConvertError('Tệp quá lớn (tối đa khoảng 30 MB trước mã hóa).')
             obj=json.loads(self.rfile.read(n)); route=urlsplit(self.path).path
+            if route=='/api/theory-convert':
+                from theory_compile import compile_file
+                engine=obj.get('engine','pdflatex')
+                if engine not in ('pdflatex','xelatex'):raise ConvertError('Engine không hợp lệ')
+                self.server.theory_preview_id=None
+                shutil.rmtree(WORK/'theory',ignore_errors=True)
+                ident=str(uuid.uuid4());out=WORK/'theory'/ident
+                with tempfile.TemporaryDirectory(dir=WORK,prefix='theory-input-') as d:
+                    source,matched,unused=prepare_upload(obj,Path(d),theory=True)
+                    doc=compile_file(source,out,engine)
+                    if source.suffix.lower()=='.tex' and matched:
+                        with zipfile.ZipFile(out/'source.zip','w',zipfile.ZIP_DEFLATED) as z:
+                            for f in Path(d).rglob('*'):
+                                if f.is_file():z.write(f,f.relative_to(d))
+                self.server.theory_preview_id=ident
+                def count(nodes):
+                    return sum((1 if n['type']=='image' else 0)+count(n.get('children',[]))+count(n.get('left',[]))+count(n.get('right',[]))+sum(count(item) for item in n.get('items',[])) for n in nodes)
+                return self.respond({'id':ident,'images':count(doc['nodes']),'bytes':(out/'lesson.json').stat().st_size,'unusedImages':unused,'archive':(out/'source.zip').is_file()})
+            if route=='/api/theory-upload':
+                from theory_compile import upload
+                from drive_store import rpc
+                ident=getattr(self.server,'theory_preview_id',None)
+                if not ident or obj.get('id')!=ident:raise ConvertError('Cần biên dịch lại bài lý thuyết')
+                config=cloud_config();token=obj.get('accessToken')
+                if rpc(config,token,'ch1_learn_teacher',{}) is not True:raise ConvertError('Chỉ giáo viên được đăng')
+                lesson=obj.get('lesson') or None
+                if lesson:
+                    try:lesson=str(uuid.UUID(lesson))
+                    except (ValueError,TypeError,AttributeError):raise ConvertError('ID bài không hợp lệ')
+                note=str(obj.get('note','')).strip()
+                if len(note)>500:raise ConvertError('Ghi chú tối đa 500 ký tự')
+                links=upload(WORK/'theory'/ident)
+                result={'links':links}
+                if lesson:
+                    ids=[v.split('/')[5] for v in links[:2]]
+                    try:
+                        vid=rpc(config,token,'ch1_theory_v160_add_latex',{'p_lesson':lesson,'p_version':ident,'p_drive_id':ids[1],'p_source_id':ids[0],'p_note':note})
+                        if vid!=ident:raise ConvertError('ID phiên bản trả về không khớp')
+                        result['version']=vid
+                    except Exception as err:
+                        result['draftError']=str(err)[:1200]
+                return self.respond(result)
             if route=='/api/convert':
                 title=str(obj.get('title','')).strip()
                 if not title or len(title)>160: raise ConvertError('Nhập tên đề (tối đa 160 ký tự).')
