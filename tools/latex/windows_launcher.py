@@ -10,11 +10,13 @@ ROOT = Path(__file__).resolve().parents[2]
 ADMIN = ROOT / 'tools' / 'latex' / 'admin.py'
 KEY = r'Software\Classes\toan2503'
 URL = 'http://127.0.0.1:8765/'
+RUN_KEY = r'Software\Microsoft\Windows\CurrentVersion\Run'
+RUN_NAME = 'MathStudioLocalLatex'
 
 
-def registration_command(executable, script):
+def registration_command(executable, script, action='--launch'):
     # Fixed paths, deliberately no %1 substitution. Never invoke cmd.exe with URI input.
-    return subprocess.list2cmdline([str(executable), str(script), '--launch'])
+    return subprocess.list2cmdline([str(executable), str(script), action])
 
 
 def install():
@@ -29,8 +31,32 @@ def install():
     print('Khong can quyen Administrator. Neu di chuyen thu muc, hay cai lai.')
 
 
+def install_autostart():
+    import winreg
+    install()
+    command = registration_command(Path(sys.executable).resolve(), Path(__file__).resolve(), '--background')
+    # Windows Run values have a documented 260-character command limit.
+    if len(command) > 260:
+        raise SystemExit('Duong dan qua dai. Hay dat kho ma nguon trong D:\\GitHub\\thi-thu-toan.')
+    with winreg.CreateKey(winreg.HKEY_CURRENT_USER, RUN_KEY) as k:
+        winreg.SetValueEx(k, RUN_NAME, 0, winreg.REG_SZ, command)
+    print('Da cai tu khoi dong cong cu khi dang nhap Windows. Khong mo tab trinh duyet.')
+    background()
+
+
+def remove_autostart():
+    import winreg
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY, 0, winreg.KEY_SET_VALUE) as k:
+            winreg.DeleteValue(k, RUN_NAME)
+    except FileNotFoundError:
+        pass
+    print('Da tat tu khoi dong. Cong cu dang chay khong bi dung.')
+
+
 def uninstall():
     import winreg
+    remove_autostart()
     for suffix in (r'\shell\open\command', r'\shell\open', r'\shell', ''):
         try:
             winreg.DeleteKey(winreg.HKEY_CURRENT_USER, KEY + suffix)
@@ -58,6 +84,19 @@ def launch():
     # The local server opens a browser tab when ready; works even if iframe is blocked.
 
 
+def background():
+    if status():
+        print('Cong cu LaTeX dang chay.')
+        return
+    # Fixed local program, no incoming URL or commands. Keep a minimized console
+    # so the teacher can inspect startup or compiler errors and stop it if needed.
+    info = subprocess.STARTUPINFO()
+    info.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+    info.wShowWindow = 7  # SW_SHOWMINNOACTIVE
+    subprocess.Popen([sys.executable, str(ADMIN), '--no-browser'], cwd=ROOT,
+                     creationflags=subprocess.CREATE_NEW_CONSOLE, startupinfo=info)
+
+
 if __name__ == '__main__':
     if sys.platform != 'win32':
         raise SystemExit('Cong cu nay chi danh cho Windows.')
@@ -66,6 +105,12 @@ if __name__ == '__main__':
     action = sys.argv[1] if len(sys.argv) > 1 else '--launch'
     if action == '--install':
         install()
+    elif action == '--install-autostart':
+        install_autostart()
+    elif action == '--remove-autostart':
+        remove_autostart()
+    elif action == '--background':
+        background()
     elif action == '--uninstall':
         uninstall()
     elif action == '--launch':
