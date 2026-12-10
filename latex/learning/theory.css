@@ -17,3 +17,20 @@
 .tl-article,.tl-block,.tl-paragraph,.tl-list>li{min-width:0}
 .tl-article mjx-container[jax="CHTML"].tl-math-wide{display:block;max-width:100%;overflow-x:auto;overflow-y:hidden;padding:.3em 0 .4em;text-align:left;overscroll-behavior-x:contain;scrollbar-width:thin}
 .tl-article mjx-container.tl-math-wide:focus-visible{outline:2px solid #80aeb0;outline-offset:2px}
+
+/* v1.17.4: click-to-enlarge vector figures and tables */
+.tl-figure .tl-image-trigger{display:inline-block;max-width:100%;padding:0;border:0;background:transparent;box-shadow:none;cursor:zoom-in;color:inherit;border-radius:4px}.tl-image-trigger:focus-visible{outline:2px solid #176f75;outline-offset:4px}.tl-image-dialog{box-sizing:border-box;width:min(96vw,1400px);height:90vh;height:90dvh;max-width:96vw;max-height:96vh;max-height:96dvh;padding:0;border:1px solid #cbd5df;border-radius:12px;background:white;color:#203745;overflow:hidden}.tl-image-dialog[open]{display:flex;flex-direction:column}.tl-image-dialog::backdrop{background:#14232cbb}.tl-image-bar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:10px;background:#f5f8f8;border-bottom:1px solid #dce5e8;flex:none}.tl-image-bar button{padding:8px 12px;min-height:40px;color:#176f75;background:white;border:1px solid #cbd5df;border-radius:6px}.tl-image-bar button:disabled{opacity:.4}.tl-image-stage{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;display:flex;align-items:safe center;justify-content:safe center;padding:12px;box-sizing:border-box}.tl-image-stage img{display:block;max-width:none!important;max-height:none!important;height:auto;flex:none;object-fit:contain}
+
+/* v1.17.5: wide LaTeX reading only. Do not override #app split geometry. */
+.theory-page:not(.ms-split) .theory-app.th-reading-latex{width:100%;max-width:2000px;padding-inline:clamp(12px,2.5vw,48px)}
+.theory-app.th-reading-latex .tl-article,.th-local-preview .tl-article{width:100%;max-width:none;padding:clamp(4px,1vw,18px)}
+.th-reading-latex .th-reader-nav .th-note:empty,.th-reading-latex .th-reader-nav .th-status:empty{margin:0;min-height:0;padding:0}
+.th-reading-latex .th-reader-nav{padding-block:12px}
+.th-reading-latex .th-reader-content{padding:clamp(10px,1.5vw,24px)}
+@media(max-width:600px){.theory-page:not(.ms-split) .theory-app.th-reading-latex{padding-inline:8px}.th-reading-latex .th-reader-content{padding:8px}}
+/* Match the local publisher preview to the website reading layout. */
+.th-local-preview #preview,.th-local-preview #status{width:100%;max-width:1904px;box-sizing:border-box}
+.th-local-preview{padding:clamp(8px,2.5vw,48px)}
+
+/* v1.17.6: destructive action remains visually distinct; status near history. */
+.theory-app .th-delete-version{color:#a51d2b;background:#fff;border:1px solid #e1b3b7}.theory-app .th-delete-version:hover{color:#841722;background:#fff0f0}.th-version-list+.th-status:empty{min-height:0;margin:0}

@@ -1,0 +1,8 @@
+/* Math Studio v1.17.6: only widen the active exam layout on large screens.
+   Preserve the existing image sizes, font, progress panel and split mode. */
+@media (min-width:1200px) {
+  body:not(.ms-split) main#app:has(> .layout) {
+    max-width:1800px;
+    padding-inline:clamp(18px,2vw,36px);
+  }
+}

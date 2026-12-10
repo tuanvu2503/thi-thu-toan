@@ -125,22 +125,19 @@ class Handler(BaseHTTPRequestHandler):
                 if not ident or obj.get('id')!=ident:raise ConvertError('Cần biên dịch lại bài lý thuyết')
                 config=cloud_config();token=obj.get('accessToken')
                 if rpc(config,token,'ch1_learn_teacher',{}) is not True:raise ConvertError('Chỉ giáo viên được đăng')
-                lesson=obj.get('lesson') or None
-                if lesson:
-                    try:lesson=str(uuid.UUID(lesson))
-                    except (ValueError,TypeError,AttributeError):raise ConvertError('ID bài không hợp lệ')
+                title=str(obj.get('title','')).strip()
                 note=str(obj.get('note','')).strip()
+                if not title or len(title)>200:raise ConvertError('Nhập tên tài liệu (tối đa 200 ký tự)')
                 if len(note)>500:raise ConvertError('Ghi chú tối đa 500 ký tự')
                 links=upload(WORK/'theory'/ident)
+                ids=[v.split('/')[5] for v in links[:2]]
                 result={'links':links}
-                if lesson:
-                    ids=[v.split('/')[5] for v in links[:2]]
-                    try:
-                        vid=rpc(config,token,'ch1_theory_v160_add_latex',{'p_lesson':lesson,'p_version':ident,'p_drive_id':ids[1],'p_source_id':ids[0],'p_note':note})
-                        if vid!=ident:raise ConvertError('ID phiên bản trả về không khớp')
-                        result['version']=vid
-                    except Exception as err:
-                        result['draftError']=str(err)[:1200]
+                try:
+                    cid=rpc(config,token,'ch1_theory_v160_register_latex',{'p_id':ident,'p_title':title,'p_drive_id':ids[1],'p_source_id':ids[0],'p_note':note})
+                    if not cid:raise ConvertError('Chưa nhận được ID kho tài liệu')
+                    result['catalog']=cid
+                except Exception as err:
+                    result['draftError']=str(err)[:1200]
                 return self.respond(result)
             if route=='/api/convert':
                 title=str(obj.get('title','')).strip()
