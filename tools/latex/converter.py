@@ -9,7 +9,12 @@ DEFAULT = r'''\usepackage{amsmath,amssymb,graphicx,xcolor,tikz,pgfplots,tkz-tab,
 '''
 class ConvertError(Exception): pass
 
+def normalize_tex_newlines(s):
+    """Normalize source line endings before parsing or writing TeX on any OS."""
+    return s.replace("\r\n", "\n").replace("\r", "\n")
+
 def uncomment(s):
+    s=normalize_tex_newlines(s)
     return re.sub(r'(?<!\\)(?:\\\\)*%[^\n]*(?:\n|$)', lambda m: m.group().split('%')[0], s)
 
 def group(s, i, opening='{', closing='}'):
@@ -220,12 +225,15 @@ class Renderer:
             else: output=output[-2600:]
             raise ConvertError(f'{args[0]} lỗi:\n'+output)
     def tikz(self,code):
-        key=hashlib.sha256((self.engine+self.preamble+code).encode()).hexdigest()[:20]
+        # Use LF internally; Windows text-mode writes must not turn CRLF into CRCRLF.
+        code=normalize_tex_newlines(code)
+        preamble=normalize_tex_newlines(self.preamble)
+        key=hashlib.sha256((self.engine+preamble+code).encode()).hexdigest()[:20]
         if key in self.cache: return self.cache[key]
         with tempfile.TemporaryDirectory(prefix='ch1-tikz-') as td:
             work=Path(td); tex=work/'figure.tex'
             font=r'\usepackage[T5]{fontenc}\usepackage[utf8]{inputenc}' if self.engine=='pdflatex' else r'\usepackage{fontspec}\setmainfont{Latin Modern Roman}'
-            tex.write_text('\\documentclass[border=4pt]{standalone}\n'+font+'\n'+self.preamble+'\n\\begin{document}\n'+code+'\n\\end{document}\n',encoding='utf-8')
+            tex.write_bytes(('\\documentclass[border=4pt]{standalone}\n'+font+'\n'+preamble+'\n\\begin{document}\n'+code+'\n\\end{document}\n').encode('utf-8'))
             # Trusted source only. Source-relative .sty/graphics are available via TEXINPUTS.
             if not shutil.which(self.engine): raise ConvertError('Không tìm thấy '+self.engine+' trong PATH của TeX Live.')
             self.run([self.engine,'-no-shell-escape','-interaction=nonstopmode','-halt-on-error','-output-directory='+str(work),str(tex)],self.root)

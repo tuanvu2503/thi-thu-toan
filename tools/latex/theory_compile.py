@@ -1,7 +1,7 @@
 """Math Studio theory pilot. Only run trusted teacher-owned TeX locally."""
 import argparse, base64, json, re, shutil, tempfile, uuid, hashlib
 from pathlib import Path
-from converter import Renderer, DEFAULT, group, optional, ConvertError, unpack, within
+from converter import Renderer, DEFAULT, group, optional, ConvertError, unpack, within, normalize_tex_newlines
 import zipfile
 FOLDER='1QhY1aOxxpCd_EK78Aqy9HIm5n21w5vuC'
 LIMIT=12*1024*1024
@@ -18,6 +18,7 @@ MATH_ENVS={'align','align*','equation','equation*','gather','gather*','multline'
 FIGURES={'tikzpicture','tabular','tblr'}
 # Preserve escaped percent signs and line boundaries.
 def uncomment(s):
+    s=normalize_tex_newlines(s)
     return re.sub(r'(?<!\\)(?:\\\\)*%[^\n]*',lambda m:m.group().split('%')[0],s)
 
 def end_env(s,start,name):
